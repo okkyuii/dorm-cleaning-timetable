@@ -4,7 +4,7 @@
 @keyframes fadeSlideUp {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -15,7 +15,7 @@
 @keyframes msgPop {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.985);
+    transform: translateY(6px) scale(0.985);
   }
   to {
     opacity: 1;
@@ -44,25 +44,54 @@
   }
 }
 
-@keyframes centerThemeExpand {
+/* GPU-composited center circle expansion (smooth on iPhone & iPad Safari) */
+@keyframes themeCircleExpand {
   0% {
-    clip-path: circle(0% at 50% 50%);
     opacity: 0.92;
+    transform: translate3d(-50%, -50%, 0) scale(0.02);
   }
   65% {
-    clip-path: circle(85% at 50% 50%);
-    opacity: 0.85;
+    opacity: 0.78;
+    transform: translate3d(-50%, -50%, 0) scale(1.25);
   }
   100% {
-    clip-path: circle(165% at 50% 50%);
     opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(2.4);
+  }
+}
+
+/* Gentle floating background orbs/shapes */
+@keyframes floatDriftA {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(24px, -28px, 0) scale(1.06);
+  }
+}
+
+@keyframes floatDriftB {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(-28px, 22px, 0) rotate(8deg);
+  }
+}
+
+@keyframes floatBob {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -16px, 0);
   }
 }
 
 @keyframes toastSlideIn {
   from {
     opacity: 0;
-    transform: translateY(18px) scale(0.96);
+    transform: translateY(14px) scale(0.97);
   }
   to {
     opacity: 1;
@@ -90,38 +119,58 @@
 
 @layer utilities {
   .animate-fade-up {
-    animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: fadeSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .animate-msg-pop {
-    animation: msgPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: msgPop 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .animate-check-pop {
-    animation: checkPop 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: checkPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .animate-soft-pulse {
     animation: softPulse 2.4s ease-in-out infinite;
   }
 
-  .animate-center-theme-expand {
-    animation: centerThemeExpand 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  .animate-theme-circle {
+    animation: themeCircleExpand 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    will-change: transform, opacity;
+  }
+
+  .animate-float-a {
+    animation: floatDriftA 14s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  .animate-float-b {
+    animation: floatDriftB 17s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  .animate-float-bob {
+    animation: floatBob 11s ease-in-out infinite;
+    will-change: transform;
   }
 
   .animate-toast-in {
-    animation: toastSlideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: toastSlideIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .animate-gentle-shake {
-    animation: gentleShake 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    animation: gentleShake 0.35s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-center-theme-expand,
+  .animate-theme-circle,
+  .animate-float-a,
+  .animate-float-b,
+  .animate-float-bob,
   .animate-toast-in,
-  .animate-gentle-shake {
+  .animate-gentle-shake,
+  .animate-fade-up {
     animation: none !important;
     opacity: 1 !important;
   }

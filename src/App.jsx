@@ -179,12 +179,12 @@ export default function App() {
     }
   });
 
-  // Center-expanding circular transition overlay
+  // Smooth center-expanding circular theme pulse
   const [themeTransition, setThemeTransition] = useState(null);
   const transitionTimerRef = useRef(null);
 
   // Toast notification state
-  const [toast, setToast] = useState(null); // { id, message, showSignIn, tone }
+  const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
 
   // Shake feedback when signed-out user tries to send
@@ -247,7 +247,7 @@ export default function App() {
       setComposerShake(true);
       shakeTimerRef.current = setTimeout(() => {
         setComposerShake(false);
-      }, 380);
+      }, 360);
     });
   }
 
@@ -285,7 +285,7 @@ export default function App() {
     }
     transitionTimerRef.current = setTimeout(() => {
       setThemeTransition(null);
-    }, 680);
+    }, 640);
   }
 
   useEffect(() => {
@@ -555,16 +555,31 @@ export default function App() {
   const isChatLocked = isFirebaseConfigured && !user;
 
   return (
-    <div className="font-sans relative min-h-screen bg-gradient-to-br from-slate-100 via-indigo-50/50 to-emerald-50/40 text-slate-900 antialiased transition-colors duration-300 selection:bg-indigo-200 selection:text-indigo-950 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950/60 dark:text-slate-100 dark:selection:bg-indigo-700 dark:selection:text-white">
-      {/* Center-Expanding Circular Theme Reveal */}
+    <div className="font-sans relative min-h-dvh overflow-x-clip bg-gradient-to-br from-slate-100 via-indigo-50/50 to-emerald-50/40 text-slate-900 antialiased transition-colors duration-300 selection:bg-indigo-200 selection:text-indigo-950 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950/60 dark:text-slate-100 dark:selection:bg-indigo-700 dark:selection:text-white">
+      {/* Floating Ambient Background Shapes (iPhone, iPad & Desktop friendly) */}
+      <div
+        aria-hidden="true"
+        className="no-print pointer-events-none fixed inset-0 z-0 overflow-hidden"
+      >
+        <div className="animate-float-a absolute -top-24 -left-24 h-72 w-72 rounded-full bg-indigo-300/25 blur-2xl sm:h-96 sm:w-96 dark:bg-indigo-600/15" />
+        <div className="animate-float-b absolute top-1/3 -right-20 h-64 w-64 rounded-full bg-emerald-300/25 blur-2xl sm:h-80 sm:w-80 dark:bg-emerald-500/12" />
+        <div className="animate-float-bob absolute -bottom-24 left-1/4 h-72 w-72 rounded-full bg-sky-300/20 blur-2xl sm:h-96 sm:w-96 dark:bg-sky-500/12" />
+
+        {/* Subtle Floating Geometric Accents */}
+        <div className="animate-float-bob hidden sm:block absolute top-28 right-[14%] h-4 w-4 rotate-12 rounded-md border border-indigo-400/35 bg-indigo-400/10 dark:border-indigo-400/25" />
+        <div className="animate-float-a hidden sm:block absolute bottom-36 left-[10%] h-5 w-5 rounded-full border border-emerald-400/35 bg-emerald-400/10 dark:border-emerald-400/25" />
+        <div className="animate-float-b hidden md:block top-[58%] right-[8%] h-3.5 w-3.5 rounded-full bg-amber-400/25 dark:bg-amber-300/15" />
+      </div>
+
+      {/* Smooth Center-Expanding Circular Theme Wave */}
       {themeTransition && (
         <div
           key={themeTransition.id}
           aria-hidden="true"
-          className={`no-print pointer-events-none fixed inset-0 z-50 animate-center-theme-expand ${
+          className={`no-print animate-theme-circle pointer-events-none fixed top-1/2 left-1/2 z-50 h-[140vmax] w-[140vmax] rounded-full ${
             themeTransition.toDark
-              ? 'bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950'
-              : 'bg-gradient-to-br from-white via-indigo-50/80 to-emerald-50/80'
+              ? 'bg-slate-950/85'
+              : 'bg-white/85'
           }`}
         />
       )}
@@ -575,7 +590,7 @@ export default function App() {
           key={toast.id}
           role="status"
           aria-live="polite"
-          className="no-print animate-toast-in fixed bottom-5 right-5 z-50 flex max-w-sm items-center gap-3 rounded-2xl border border-slate-200/90 bg-white/95 px-4 py-3 text-xs font-medium text-slate-900 shadow-xl backdrop-blur-md sm:text-sm dark:border-slate-700 dark:bg-slate-900/95 dark:text-slate-100"
+          className="no-print animate-toast-in fixed bottom-4 right-4 left-4 sm:left-auto sm:bottom-5 sm:right-5 z-50 flex max-w-sm items-center gap-3 rounded-2xl border border-slate-200/90 bg-white/95 px-4 py-3 text-xs font-medium text-slate-900 shadow-xl sm:text-sm dark:border-slate-700 dark:bg-slate-900/95 dark:text-slate-100"
         >
           <span
             className={`h-2.5 w-2.5 shrink-0 rounded-full ${
@@ -612,7 +627,7 @@ export default function App() {
 
       <div className="relative z-10 mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
         {/* Hero Header */}
-        <header className="no-print animate-fade-up flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white/90 px-6 py-5 shadow-sm backdrop-blur-md transition-all duration-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900/90">
+        <header className="no-print animate-fade-up flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white/95 px-5 py-5 shadow-sm transition-shadow duration-300 hover:shadow-md sm:px-6 dark:border-slate-800 dark:bg-slate-900/95">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200/80 dark:bg-emerald-950/80 dark:text-emerald-300 dark:ring-emerald-800/70">
@@ -637,7 +652,7 @@ export default function App() {
               type="button"
               onClick={handleToggleTheme}
               aria-label="Toggle dark mode"
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:bg-indigo-50/60 active:translate-y-0 active:scale-[0.98] sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-indigo-500 dark:hover:bg-slate-700 cursor-pointer"
+              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:bg-indigo-50/60 active:translate-y-0 active:scale-[0.98] sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-indigo-500 dark:hover:bg-slate-700 cursor-pointer"
             >
               <span
                 className={`inline-block h-2.5 w-2.5 rounded-full transition-colors duration-200 ${
@@ -651,7 +666,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="rounded-xl border border-indigo-200 bg-indigo-50/70 px-3.5 py-2.5 text-xs font-semibold text-indigo-700 transition-all duration-200 hover:-translate-y-0.5 hover:bg-indigo-100 active:translate-y-0 active:scale-[0.98] sm:text-sm dark:border-indigo-800 dark:bg-indigo-950/80 dark:text-indigo-300 dark:hover:bg-indigo-900 cursor-pointer"
+                className="min-h-10 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3.5 py-2 text-xs font-semibold text-indigo-700 transition-all duration-200 hover:-translate-y-0.5 hover:bg-indigo-100 active:translate-y-0 active:scale-[0.98] sm:text-sm dark:border-indigo-800 dark:bg-indigo-950/80 dark:text-indigo-300 dark:hover:bg-indigo-900 cursor-pointer"
               >
                 Reset View
               </button>
@@ -660,7 +675,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:bg-indigo-50/60 hover:shadow active:translate-y-0 active:scale-[0.98] sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-indigo-500 dark:hover:bg-slate-700 cursor-pointer"
+              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:bg-indigo-50/60 hover:shadow active:translate-y-0 active:scale-[0.98] sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-indigo-500 dark:hover:bg-slate-700 cursor-pointer"
             >
               Print
             </button>
@@ -670,7 +685,7 @@ export default function App() {
         {/* Weekly Completion Progress Bar */}
         <section
           style={{ animationDelay: '50ms' }}
-          className="no-print animate-fade-up rounded-2xl border border-slate-200/80 bg-white/90 px-5 py-4 shadow-sm backdrop-blur-md transition-all duration-300 dark:border-slate-800 dark:bg-slate-900/90"
+          className="no-print animate-fade-up rounded-2xl border border-slate-200/80 bg-white/95 px-5 py-4 shadow-sm transition-shadow duration-300 dark:border-slate-800 dark:bg-slate-900/95"
         >
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2">
@@ -705,7 +720,7 @@ export default function App() {
         {/* Controls, Day Pills & Selected Day Card */}
         <section
           style={{ animationDelay: '90ms' }}
-          className="no-print animate-fade-up grid grid-cols-1 gap-4 rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-sm backdrop-blur-md lg:grid-cols-12 dark:border-slate-800 dark:bg-slate-900/90"
+          className="no-print animate-fade-up grid grid-cols-1 gap-4 rounded-2xl border border-slate-200/80 bg-white/95 p-5 shadow-sm lg:grid-cols-12 dark:border-slate-800 dark:bg-slate-900/95"
         >
           <div className="flex flex-col gap-3 lg:col-span-7">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -763,7 +778,7 @@ export default function App() {
                     key={day}
                     type="button"
                     onClick={() => setSelectedDay(day)}
-                    className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-95 cursor-pointer ${
+                    className={`min-h-9 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-95 cursor-pointer ${
                       isSelected
                         ? 'bg-indigo-600 text-white shadow-xs dark:bg-indigo-500'
                         : 'bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white'
@@ -790,7 +805,7 @@ export default function App() {
                     onClick={() =>
                       setActiveTaskFilter((prev) => (prev === taskName ? 'all' : taskName))
                     }
-                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer ${
+                    className={`inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer ${
                       isActive
                         ? `${meta.pillActive} ring-2 ring-indigo-500/60 shadow-2xs`
                         : 'bg-slate-50 text-slate-700 ring-1 ring-slate-200/80 hover:bg-slate-100 dark:bg-slate-800/80 dark:text-slate-300 dark:ring-slate-700 dark:hover:bg-slate-800'
@@ -851,7 +866,7 @@ export default function App() {
                           onClick={() =>
                             toggleTaskCompletion(item.housemate, selectedDay, item.task)
                           }
-                          className="flex min-w-0 flex-1 items-center gap-2 text-left cursor-pointer"
+                          className="flex min-h-7 min-w-0 flex-1 items-center gap-2 text-left cursor-pointer"
                         >
                           <span
                             className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border text-[10px] font-bold transition-all duration-200 ${
@@ -1040,7 +1055,7 @@ export default function App() {
         {/* Housemate Chat */}
         <section
           style={{ animationDelay: '240ms' }}
-          className="no-print animate-fade-up rounded-2xl border border-slate-200/80 bg-white/90 p-6 shadow-sm backdrop-blur-md transition-shadow duration-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900/90"
+          className="no-print animate-fade-up rounded-2xl border border-slate-200/80 bg-white/95 p-5 shadow-sm transition-shadow duration-300 hover:shadow-md sm:p-6 dark:border-slate-800 dark:bg-slate-900/95"
         >
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -1068,7 +1083,7 @@ export default function App() {
                 {user ? (
                   <div className="animate-msg-pop flex items-center gap-2.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
                     <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                    <span className="max-w-[180px] truncate font-semibold text-slate-900 dark:text-white">
+                    <span className="max-w-[160px] sm:max-w-[180px] truncate font-semibold text-slate-900 dark:text-white">
                       {user.displayName || user.email}
                     </span>
                     <button
@@ -1083,7 +1098,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={handleGoogleLogin}
-                    className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-indigo-700 hover:shadow active:translate-y-0 active:scale-[0.98] sm:text-sm cursor-pointer"
+                    className="min-h-10 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-indigo-700 hover:shadow active:translate-y-0 active:scale-[0.98] sm:text-sm cursor-pointer"
                   >
                     Sign in with Google
                   </button>
@@ -1136,7 +1151,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleGoogleLogin}
-                className="rounded-lg bg-amber-700 px-3 py-1.5 text-xs font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-amber-800 active:scale-95 dark:bg-amber-600 dark:hover:bg-amber-500 cursor-pointer"
+                className="min-h-9 rounded-lg bg-amber-700 px-3 py-1.5 text-xs font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-amber-800 active:scale-95 dark:bg-amber-600 dark:hover:bg-amber-500 cursor-pointer"
               >
                 Sign in with Google
               </button>
@@ -1160,12 +1175,12 @@ export default function App() {
               value={draft}
               disabled={isChatLocked}
               onChange={(e) => setDraft(e.target.value)}
-              className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-all duration-200 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 disabled:cursor-not-allowed disabled:border-amber-200 disabled:bg-amber-50/40 disabled:text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:disabled:border-slate-800 dark:disabled:bg-slate-900/70 dark:disabled:text-slate-500"
+              className="min-h-11 flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-all duration-200 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 disabled:cursor-not-allowed disabled:border-amber-200 disabled:bg-amber-50/40 disabled:text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:disabled:border-slate-800 dark:disabled:bg-slate-900/70 dark:disabled:text-slate-500"
             />
             <button
               type="submit"
               disabled={sending || isChatLocked}
-              className="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-indigo-600 hover:shadow active:translate-y-0 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 disabled:hover:translate-y-0 disabled:hover:shadow-none dark:bg-indigo-600 dark:hover:bg-indigo-500 dark:disabled:bg-slate-800 dark:disabled:text-slate-600 cursor-pointer"
+              className="min-h-11 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-indigo-600 hover:shadow active:translate-y-0 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 disabled:hover:translate-y-0 disabled:hover:shadow-none dark:bg-indigo-600 dark:hover:bg-indigo-500 dark:disabled:bg-slate-800 dark:disabled:text-slate-600 cursor-pointer"
             >
               {sending ? 'Sending...' : isChatLocked ? 'Sign in to Send' : 'Send'}
             </button>
