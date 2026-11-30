@@ -1125,20 +1125,11 @@ export default function App() {
 
           {/* Sign-In Notice Banner When Signed Out */}
           {isChatLocked && (
-            <div className="animate-msg-pop mb-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200/90 bg-amber-50/80 px-4 py-3 text-xs text-amber-950 sm:text-sm dark:border-amber-900/70 dark:bg-amber-950/40 dark:text-amber-200">
-              <div className="flex items-center gap-2">
-                <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-200/80 text-[11px] font-bold text-amber-900 dark:bg-amber-900 dark:text-amber-200">
-                  !
-                </span>
-                <span>You need to sign in with Google to post messages in Housemate Chat.</span>
-              </div>
-              <button
-                type="button"
-                onClick={handleGoogleLogin}
-                className="min-h-9 rounded-lg bg-amber-700 px-3 py-1.5 text-xs font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-amber-800 active:scale-95 dark:bg-amber-600 dark:hover:bg-amber-500 cursor-pointer"
-              >
-                Sign in with Google
-              </button>
+            <div className="animate-msg-pop mb-3 flex items-center gap-2 rounded-xl border border-amber-200/90 bg-amber-50/80 px-4 py-3 text-xs text-amber-950 sm:text-sm dark:border-amber-900/70 dark:bg-amber-950/40 dark:text-amber-200">
+              <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-200/80 text-[11px] font-bold text-amber-900 dark:bg-amber-900 dark:text-amber-200">
+                !
+              </span>
+              <span>You need to sign in with Google to post messages in Housemate Chat.</span>
             </div>
           )}
 
