@@ -158,13 +158,15 @@ const TASK_META = {
   },
 };
 
-const FLOATING_MOTIFS = [
-  { id: 'm1', symbol: '✦', className: 'top-20 left-[7%] text-base text-indigo-500/40 dark:text-indigo-400/35 animate-motif-a' },
-  { id: 'm2', symbol: '+', className: 'top-36 right-[9%] text-lg font-bold text-emerald-600/35 dark:text-emerald-400/30 animate-motif-b' },
-  { id: 'm3', symbol: '◇', className: 'top-[46%] left-[4%] text-sm text-sky-600/35 dark:text-sky-400/30 animate-motif-twinkle' },
-  { id: 'm4', symbol: '✦', className: 'top-[58%] right-[6%] text-sm text-amber-600/40 dark:text-amber-300/30 animate-motif-a' },
-  { id: 'm5', symbol: '+', className: 'bottom-28 left-[12%] text-base font-bold text-indigo-500/35 dark:text-indigo-400/30 animate-motif-b' },
-  { id: 'm6', symbol: '◇', className: 'bottom-20 right-[14%] text-base text-emerald-600/35 dark:text-emerald-400/30 animate-motif-twinkle' },
+const LIVE_MOTIFS = [
+  { id: 'm1', symbol: '✦', speed: 0.08, className: 'top-16 left-[6%] text-lg text-indigo-500/45 dark:text-indigo-400/35 animate-live-spark' },
+  { id: 'm2', symbol: '+', speed: -0.06, className: 'top-32 right-[8%] text-xl font-bold text-emerald-600/40 dark:text-emerald-400/35 animate-live-right' },
+  { id: 'm3', symbol: '◇', speed: 0.05, className: 'top-[38%] left-[4%] text-base text-sky-600/40 dark:text-sky-400/35 animate-live-left' },
+  { id: 'm4', symbol: '✦', speed: -0.09, className: 'top-[52%] right-[5%] text-base text-amber-600/45 dark:text-amber-300/35 animate-live-spark' },
+  { id: 'm5', symbol: '+', speed: 0.07, className: 'top-[70%] left-[9%] text-lg font-bold text-rose-500/35 dark:text-rose-400/30 animate-live-right' },
+  { id: 'm6', symbol: '◇', speed: -0.05, className: 'top-[78%] right-[12%] text-lg text-indigo-500/40 dark:text-indigo-400/35 animate-live-left' },
+  { id: 'm7', symbol: '✦', speed: 0.06, className: 'top-[24%] left-[48%] hidden md:block text-sm text-emerald-600/30 dark:text-emerald-400/25 animate-live-left' },
+  { id: 'm8', symbol: '+', speed: -0.07, className: 'top-[62%] left-[52%] hidden md:block text-base font-bold text-sky-600/30 dark:text-sky-400/25 animate-live-right' },
 ];
 
 function getTodayDayName() {
@@ -178,6 +180,9 @@ function makeTaskKey(housemate, day) {
 
 export default function App() {
   const todayName = getTodayDayName();
+
+  // Subtle scroll offset for live background parallax
+  const [scrollY, setScrollY] = useState(0);
 
   // Dark mode persisted in localStorage (defaults to false / light)
   const [darkMode, setDarkMode] = useState(() => {
@@ -227,6 +232,22 @@ export default function App() {
   const [chatError, setChatError] = useState('');
   const [sending, setSending] = useState(false);
   const chatEndRef = useRef(null);
+
+  useEffect(() => {
+    let rafId = null;
+    function onScroll() {
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(() => {
+        setScrollY(window.scrollY || 0);
+        rafId = null;
+      });
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   function showToast(message, { showSignIn = false, tone = 'info' } = {}) {
     setToast({
@@ -566,19 +587,23 @@ export default function App() {
 
   return (
     <div className="font-sans relative min-h-dvh overflow-x-clip bg-gradient-to-br from-slate-100 via-indigo-50/50 to-emerald-50/40 text-slate-900 antialiased transition-colors duration-200 selection:bg-indigo-200 selection:text-indigo-950 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950/60 dark:text-slate-100 dark:selection:bg-indigo-700 dark:selection:text-white">
-      {/* Crisp Floating Background Motifs */}
+      {/* Live Moving Background Motifs with Scroll Parallax */}
       <div
         aria-hidden="true"
         className="no-print pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
       >
-        {FLOATING_MOTIFS.map((item) => (
-          <span
-            key={item.id}
-            className={`pointer-events-none fixed leading-none ${item.className}`}
-          >
-            {item.symbol}
-          </span>
-        ))}
+        {LIVE_MOTIFS.map((item) => {
+          const offsetY = Math.max(-90, Math.min(90, scrollY * item.speed));
+          return (
+            <div
+              key={item.id}
+              style={{ transform: `translate3d(0, ${offsetY}px, 0)` }}
+              className={`pointer-events-none fixed transition-transform duration-150 ease-out ${item.className}`}
+            >
+              <span className="block leading-none">{item.symbol}</span>
+            </div>
+          );
+        })}
       </div>
 
       {/* Floating Toast Notification */}
