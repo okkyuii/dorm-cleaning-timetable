@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { initializeApp } from 'firebase/app';
 import {
   getAuth,
@@ -118,15 +118,31 @@ const FIXED_SCHEDULE = [
   },
 ];
 
-const TASK_BADGE_CLASSES = {
-  'buang sampah':
-    'bg-rose-100 text-rose-900 ring-1 ring-rose-300/90 hover:bg-rose-200/90',
-  'cuci singki':
-    'bg-emerald-100 text-emerald-900 ring-1 ring-emerald-300/90 hover:bg-emerald-200/90',
-  'kemas meja':
-    'bg-sky-100 text-sky-900 ring-1 ring-sky-300/90 hover:bg-sky-200/90',
-  'sapu lantai':
-    'bg-amber-100 text-amber-900 ring-1 ring-amber-300/90 hover:bg-amber-200/90',
+const TASK_META = {
+  'buang sampah': {
+    dot: 'bg-rose-500',
+    badge:
+      'bg-rose-100/90 text-rose-900 ring-1 ring-rose-300/90 hover:bg-rose-200',
+    pillActive: 'bg-rose-100 text-rose-900 ring-1 ring-rose-300',
+  },
+  'cuci singki': {
+    dot: 'bg-emerald-500',
+    badge:
+      'bg-emerald-100/90 text-emerald-900 ring-1 ring-emerald-300/90 hover:bg-emerald-200',
+    pillActive: 'bg-emerald-100 text-emerald-900 ring-1 ring-emerald-300',
+  },
+  'kemas meja': {
+    dot: 'bg-sky-500',
+    badge:
+      'bg-sky-100/90 text-sky-900 ring-1 ring-sky-300/90 hover:bg-sky-200',
+    pillActive: 'bg-sky-100 text-sky-900 ring-1 ring-sky-300',
+  },
+  'sapu lantai': {
+    dot: 'bg-amber-500',
+    badge:
+      'bg-amber-100/90 text-amber-900 ring-1 ring-amber-300/90 hover:bg-amber-200',
+    pillActive: 'bg-amber-100 text-amber-900 ring-1 ring-amber-300',
+  },
 };
 
 function getTodayDayName() {
@@ -138,6 +154,7 @@ export default function App() {
   const todayName = getTodayDayName();
   const [selectedHousemate, setSelectedHousemate] = useState('all');
   const [selectedDay, setSelectedDay] = useState(todayName);
+  const [activeTaskFilter, setActiveTaskFilter] = useState('all');
   const [user, setUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(isFirebaseConfigured);
   const [messages, setMessages] = useState([
@@ -152,6 +169,7 @@ export default function App() {
   const [draft, setDraft] = useState('');
   const [chatError, setChatError] = useState('');
   const [sending, setSending] = useState(false);
+  const chatEndRef = useRef(null);
 
   useEffect(() => {
     if (!isFirebaseConfigured || !auth) return;
@@ -198,10 +216,19 @@ export default function App() {
     return () => unsub();
   }, [user]);
 
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, [messages.length]);
+
   const visibleRows = useMemo(() => {
-    if (selectedHousemate === 'all') return FIXED_SCHEDULE;
-    return FIXED_SCHEDULE.filter((row) => row.housemate === selectedHousemate);
-  }, [selectedHousemate]);
+    return FIXED_SCHEDULE.filter((row) => {
+      const matchesHousemate =
+        selectedHousemate === 'all' || row.housemate === selectedHousemate;
+      if (!matchesHousemate) return false;
+      if (activeTaskFilter === 'all') return true;
+      return Object.values(row.tasks).includes(activeTaskFilter);
+    });
+  }, [selectedHousemate, activeTaskFilter]);
 
   const dayAssignments = useMemo(() => {
     return FIXED_SCHEDULE.map((row) => ({
@@ -209,6 +236,15 @@ export default function App() {
       task: row.tasks[selectedDay] || '',
     })).filter((entry) => entry.task);
   }, [selectedDay]);
+
+  const hasActiveFilters =
+    selectedHousemate !== 'all' || activeTaskFilter !== 'all' || selectedDay !== todayName;
+
+  function resetFilters() {
+    setSelectedHousemate('all');
+    setActiveTaskFilter('all');
+    setSelectedDay(todayName);
+  }
 
   async function handleGoogleLogin() {
     setChatError('');
@@ -262,140 +298,242 @@ export default function App() {
   }
 
   return (
-    <div className="font-sans min-h-screen bg-gradient-to-br from-slate-100 via-indigo-50/40 to-emerald-50/40 text-slate-900 antialiased selection:bg-indigo-200 selection:text-indigo-950">
+    <div className="font-sans min-h-screen bg-gradient-to-br from-slate-100 via-indigo-50/50 to-emerald-50/40 text-slate-900 antialiased selection:bg-indigo-200 selection:text-indigo-950">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
-        {/* Header */}
-        <header className="no-print animate-fade-up flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white/85 px-6 py-5 shadow-sm backdrop-blur-md transition-all duration-300 hover:shadow-md">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2.5">
-              <span className="inline-block h-2.5 w-2.5 rounded-full bg-emerald-500 animate-soft-pulse" />
-              <span className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
-                Fixed Weekly Roster
+        {/* Hero Header */}
+        <header className="no-print animate-fade-up flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white/90 px-6 py-5 shadow-sm backdrop-blur-md transition-all duration-300 hover:shadow-md">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200/80">
+                <span className="h-2 w-2 rounded-full bg-emerald-500 animate-soft-pulse" />
+                Today: {todayName}
+              </span>
+              <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 ring-1 ring-indigo-200/70">
+                8 Housemates · Fixed Weekly Roster
               </span>
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
               Dorm Cleaning Timetable
             </h1>
             <p className="text-sm text-slate-600">
-              Same weekly duties every week · Unassigned days stay clean and blank
+              Consistent weekly schedule · Blank cells mean no task assigned
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:bg-indigo-50/60 hover:shadow active:translate-y-0 active:scale-[0.98] cursor-pointer"
-          >
-            <span>Print Timetable</span>
-          </button>
+          <div className="flex items-center gap-2.5">
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="rounded-xl border border-indigo-200 bg-indigo-50/70 px-3.5 py-2.5 text-xs font-semibold text-indigo-700 transition-all duration-200 hover:-translate-y-0.5 hover:bg-indigo-100 active:translate-y-0 active:scale-[0.98] sm:text-sm cursor-pointer"
+              >
+                Reset View
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:bg-indigo-50/60 hover:shadow active:translate-y-0 active:scale-[0.98] sm:text-sm cursor-pointer"
+            >
+              Print Timetable
+            </button>
+          </div>
         </header>
 
-        {/* Controls & Day Summary */}
+        {/* Controls, Day Pills & Today/Selected Day Card */}
         <section
           style={{ animationDelay: '75ms' }}
-          className="no-print animate-fade-up grid grid-cols-1 gap-4 rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-sm backdrop-blur-md md:grid-cols-3"
+          className="no-print animate-fade-up grid grid-cols-1 gap-4 rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-sm backdrop-blur-md lg:grid-cols-12"
         >
-          <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor="housemate-select"
-              className="text-xs font-semibold uppercase tracking-wide text-slate-600"
-            >
-              Filter by Housemate
-            </label>
-            <select
-              id="housemate-select"
-              value={selectedHousemate}
-              onChange={(e) => setSelectedHousemate(e.target.value)}
-              className="rounded-xl border border-slate-300 bg-slate-50/70 px-3.5 py-2.5 text-sm font-medium text-slate-900 shadow-2xs transition-all duration-200 hover:border-indigo-400 hover:bg-white focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/15"
-            >
-              <option value="all">All 8 housemates</option>
-              {FIXED_SCHEDULE.map((row) => (
-                <option key={row.housemate} value={row.housemate}>
-                  {row.housemate}
-                </option>
-              ))}
-            </select>
-          </div>
+          <div className="flex flex-col gap-3 lg:col-span-7">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="housemate-select"
+                  className="text-xs font-semibold uppercase tracking-wide text-slate-600"
+                >
+                  Housemate
+                </label>
+                <select
+                  id="housemate-select"
+                  value={selectedHousemate}
+                  onChange={(e) => setSelectedHousemate(e.target.value)}
+                  className="rounded-xl border border-slate-300 bg-slate-50/70 px-3.5 py-2.5 text-sm font-medium text-slate-900 shadow-2xs transition-all duration-200 hover:border-indigo-400 hover:bg-white focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/15"
+                >
+                  <option value="all">All 8 housemates</option>
+                  {FIXED_SCHEDULE.map((row) => (
+                    <option key={row.housemate} value={row.housemate}>
+                      {row.housemate}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-          <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor="day-select"
-              className="text-xs font-semibold uppercase tracking-wide text-slate-600"
-            >
-              Inspect Day Tasks
-            </label>
-            <select
-              id="day-select"
-              value={selectedDay}
-              onChange={(e) => setSelectedDay(e.target.value)}
-              className="rounded-xl border border-slate-300 bg-slate-50/70 px-3.5 py-2.5 text-sm font-medium text-slate-900 shadow-2xs transition-all duration-200 hover:border-indigo-400 hover:bg-white focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/15"
-            >
-              {DAYS.map((day) => (
-                <option key={day} value={day}>
-                  {day} {day === todayName ? '(Today)' : ''}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div
-            key={selectedDay}
-            className="animate-msg-pop rounded-xl border border-indigo-100 bg-gradient-to-br from-indigo-50/80 to-white px-4 py-3 transition-all duration-300"
-          >
-            <div className="mb-1.5 flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wide text-indigo-900">
-                {selectedDay} Duties
-              </span>
-              <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">
-                {dayAssignments.length} assigned
-              </span>
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="day-select"
+                  className="text-xs font-semibold uppercase tracking-wide text-slate-600"
+                >
+                  Selected Day
+                </label>
+                <select
+                  id="day-select"
+                  value={selectedDay}
+                  onChange={(e) => setSelectedDay(e.target.value)}
+                  className="rounded-xl border border-slate-300 bg-slate-50/70 px-3.5 py-2.5 text-sm font-medium text-slate-900 shadow-2xs transition-all duration-200 hover:border-indigo-400 hover:bg-white focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/15"
+                >
+                  {DAYS.map((day) => (
+                    <option key={day} value={day}>
+                      {day} {day === todayName ? '(Today)' : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
-            {dayAssignments.length === 0 ? (
-              <p className="text-xs text-slate-500">No tasks assigned on {selectedDay}.</p>
-            ) : (
-              <ul className="max-h-24 space-y-1 overflow-y-auto pr-1 text-xs text-slate-700">
-                {dayAssignments.map((item) => (
-                  <li
-                    key={`${selectedDay}-${item.housemate}-${item.task}`}
-                    className="flex items-center justify-between gap-2 rounded-lg bg-white/80 px-2 py-1 transition-colors duration-150 hover:bg-indigo-50/70"
+            {/* Quick Day Switcher Pills */}
+            <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+              {DAYS.map((day) => {
+                const isSelected = day === selectedDay;
+                const isToday = day === todayName;
+                return (
+                  <button
+                    key={day}
+                    type="button"
+                    onClick={() => setSelectedDay(day)}
+                    className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-95 cursor-pointer ${
+                      isSelected
+                        ? 'bg-indigo-600 text-white shadow-xs'
+                        : 'bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700'
+                    }`}
                   >
-                    <span className="truncate font-semibold text-slate-800">{item.housemate}</span>
-                    <span className="shrink-0 font-medium text-indigo-700">{item.task}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
+                    {day.slice(0, 3)}
+                    {isToday && !isSelected ? ' •' : ''}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Interactive Task Legend Filter */}
+            <div className="flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-2.5">
+              <span className="mr-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                Tasks:
+              </span>
+              {Object.entries(TASK_META).map(([taskName, meta]) => {
+                const isActive = activeTaskFilter === taskName;
+                return (
+                  <button
+                    key={taskName}
+                    type="button"
+                    onClick={() =>
+                      setActiveTaskFilter((prev) => (prev === taskName ? 'all' : taskName))
+                    }
+                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer ${
+                      isActive
+                        ? `${meta.pillActive} ring-2 ring-indigo-500/60 shadow-2xs`
+                        : 'bg-slate-50 text-slate-700 ring-1 ring-slate-200/80 hover:bg-slate-100'
+                    }`}
+                  >
+                    <span className={`h-2 w-2 rounded-full ${meta.dot}`} />
+                    {taskName}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Selected Day Assignment Card */}
+          <div
+            key={`${selectedDay}-${activeTaskFilter}`}
+            className="animate-msg-pop flex flex-col justify-between rounded-xl border border-indigo-100/90 bg-gradient-to-br from-indigo-50/85 via-white to-emerald-50/40 p-4 transition-all duration-300 lg:col-span-5"
+          >
+            <div>
+              <div className="mb-2.5 flex items-center justify-between gap-2">
+                <div>
+                  <span className="text-xs font-bold uppercase tracking-wider text-indigo-950">
+                    {selectedDay} Schedule
+                  </span>
+                  {selectedDay === todayName && (
+                    <span className="ml-2 rounded-md bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800">
+                      TODAY
+                    </span>
+                  )}
+                </div>
+                <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-800">
+                  {dayAssignments.length} {dayAssignments.length === 1 ? 'duty' : 'duties'}
+                </span>
+              </div>
+
+              {dayAssignments.length === 0 ? (
+                <p className="rounded-lg bg-white/75 px-3 py-4 text-center text-xs text-slate-500">
+                  No tasks assigned on {selectedDay}.
+                </p>
+              ) : (
+                <ul className="max-h-36 space-y-1.5 overflow-y-auto pr-1 text-xs">
+                  {dayAssignments.map((item) => {
+                    const meta = TASK_META[item.task];
+                    const isDimmed =
+                      activeTaskFilter !== 'all' && item.task !== activeTaskFilter;
+                    return (
+                      <li
+                        key={`${selectedDay}-${item.housemate}-${item.task}`}
+                        className={`flex items-center justify-between gap-2 rounded-lg border border-slate-200/70 bg-white/90 px-3 py-1.5 transition-all duration-200 hover:border-indigo-200 ${
+                          isDimmed ? 'opacity-40' : 'opacity-100'
+                        }`}
+                      >
+                        <span className="truncate font-semibold text-slate-800">
+                          {item.housemate}
+                        </span>
+                        <span
+                          className={`shrink-0 rounded-md px-2 py-0.5 text-[11px] font-semibold ${
+                            meta ? meta.badge : 'bg-slate-100 text-slate-800'
+                          }`}
+                        >
+                          {item.task}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
           </div>
         </section>
 
-        {/* Timetable */}
+        {/* Weekly Timetable Table */}
         <section
           style={{ animationDelay: '150ms' }}
           className="animate-fade-up overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm transition-shadow duration-300 hover:shadow-md"
         >
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[820px] table-fixed border-collapse text-center">
+            <table className="w-full min-w-[840px] table-fixed border-collapse text-center">
               <thead>
                 <tr className="border-b border-slate-300 bg-slate-100/90">
-                  <th className="w-[21%] border-r border-slate-300 px-3 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-700">
+                  <th className="sticky left-0 z-10 w-[22%] border-r border-slate-300 bg-slate-100 px-4 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-700">
                     Housemate
                   </th>
                   {DAYS.map((day) => {
                     const isHighlightedDay = day === selectedDay;
+                    const isToday = day === todayName;
                     return (
                       <th
                         key={day}
-                        className={`w-[11.28%] border-r border-slate-200 px-2 py-3.5 text-xs font-bold uppercase tracking-wider transition-colors duration-200 last:border-r-0 ${
+                        onClick={() => setSelectedDay(day)}
+                        title={`Focus ${day}`}
+                        className={`w-[11.14%] border-r border-slate-200 px-2 py-3.5 text-xs font-bold uppercase tracking-wider transition-colors duration-200 last:border-r-0 cursor-pointer ${
                           isHighlightedDay
-                            ? 'bg-indigo-100/80 text-indigo-950'
-                            : 'text-slate-700'
+                            ? 'bg-indigo-100/90 text-indigo-950'
+                            : 'text-slate-700 hover:bg-slate-200/70'
                         }`}
                       >
                         <div className="flex flex-col items-center gap-0.5">
                           <span>{day.slice(0, 3)}</span>
-                          <span className="text-[10px] font-medium normal-case text-slate-500">
-                            {day === todayName ? 'Today' : day}
+                          <span
+                            className={`text-[10px] font-semibold normal-case ${
+                              isToday ? 'text-emerald-700' : 'text-slate-500'
+                            }`}
+                          >
+                            {isToday ? 'Today' : day}
                           </span>
                         </div>
                       </th>
@@ -404,41 +542,73 @@ export default function App() {
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-slate-200">
-                {visibleRows.map((row, rowIndex) => (
-                  <tr
-                    key={row.housemate}
-                    style={{ animationDelay: `${180 + rowIndex * 35}ms` }}
-                    className="animate-fade-up group transition-colors duration-200 hover:bg-slate-50/80"
-                  >
-                    <td className="border-r border-slate-200 bg-white px-3 py-3 text-left text-sm font-semibold text-slate-800 transition-colors duration-200 group-hover:bg-indigo-50/40">
-                      <span className="block truncate">{row.housemate}</span>
+              <tbody className="divide-y divide-slate-200/90">
+                {visibleRows.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={8}
+                      className="px-4 py-8 text-center text-sm text-slate-500"
+                    >
+                      No housemates match the current filter.{' '}
+                      <button
+                        type="button"
+                        onClick={resetFilters}
+                        className="font-semibold text-indigo-600 underline hover:text-indigo-800 cursor-pointer"
+                      >
+                        Reset filters
+                      </button>
                     </td>
-
-                    {DAYS.map((day) => {
-                      const task = row.tasks[day] || '';
-                      const badgeClass = task ? TASK_BADGE_CLASSES[task] : '';
-                      const isSelectedCol = day === selectedDay;
-
-                      return (
-                        <td
-                          key={`${row.housemate}-${day}`}
-                          className={`h-14 border-r border-slate-200 px-1.5 py-2 transition-colors duration-200 last:border-r-0 ${
-                            isSelectedCol ? 'bg-indigo-50/25' : 'bg-white'
-                          }`}
-                        >
-                          {task ? (
-                            <span
-                              className={`inline-flex items-center justify-center rounded-lg px-2 py-1 text-xs font-semibold leading-tight shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:scale-[1.03] hover:shadow-xs ${badgeClass}`}
-                            >
-                              {task}
-                            </span>
-                          ) : null}
-                        </td>
-                      );
-                    })}
                   </tr>
-                ))}
+                ) : (
+                  visibleRows.map((row, rowIndex) => {
+                    const assignedCount = Object.values(row.tasks).filter(Boolean).length;
+                    return (
+                      <tr
+                        key={row.housemate}
+                        style={{ animationDelay: `${180 + rowIndex * 35}ms` }}
+                        className="animate-fade-up group transition-colors duration-200 hover:bg-slate-50/80"
+                      >
+                        <td className="sticky left-0 z-10 border-r border-slate-200 bg-white px-4 py-3 text-left transition-colors duration-200 group-hover:bg-indigo-50/50">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="truncate text-sm font-semibold text-slate-800">
+                              {row.housemate}
+                            </span>
+                            <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
+                              {assignedCount}d
+                            </span>
+                          </div>
+                        </td>
+
+                        {DAYS.map((day) => {
+                          const task = row.tasks[day] || '';
+                          const meta = task ? TASK_META[task] : null;
+                          const isSelectedCol = day === selectedDay;
+                          const isFilteredOut =
+                            activeTaskFilter !== 'all' && task && task !== activeTaskFilter;
+
+                          return (
+                            <td
+                              key={`${row.housemate}-${day}`}
+                              className={`h-14 border-r border-slate-200 px-1.5 py-2 transition-colors duration-200 last:border-r-0 ${
+                                isSelectedCol ? 'bg-indigo-50/30' : 'bg-white'
+                              }`}
+                            >
+                              {task ? (
+                                <span
+                                  className={`inline-flex items-center justify-center rounded-lg px-2 py-1 text-xs font-semibold leading-tight shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:scale-[1.03] hover:shadow-xs ${
+                                    meta ? meta.badge : 'bg-slate-100 text-slate-800'
+                                  } ${isFilteredOut ? 'opacity-25' : 'opacity-100'}`}
+                                >
+                                  {task}
+                                </span>
+                              ) : null}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    );
+                  })
+                )}
               </tbody>
             </table>
           </div>
@@ -519,6 +689,7 @@ export default function App() {
                 </div>
               ))
             )}
+            <div ref={chatEndRef} />
           </div>
 
           <form onSubmit={handleSendMessage} className="flex flex-col gap-2.5 sm:flex-row">
