@@ -634,11 +634,8 @@ export default function App() {
               </span>
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
-              Dorm Cleaning Timetable
+              Rumahku Syurgaku Huss Huss Huss🥀🐺💺
             </h1>
-            <p className="text-sm text-slate-600 dark:text-slate-400">
-              Consistent weekly schedule · Tap any task badge or checkmark to mark done
-            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
