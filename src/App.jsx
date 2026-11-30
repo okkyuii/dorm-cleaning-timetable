@@ -632,9 +632,6 @@ export default function App() {
                 <span className="h-2 w-2 rounded-full bg-emerald-500 animate-soft-pulse" />
                 Today: {todayName}
               </span>
-              <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 ring-1 ring-indigo-200/70 dark:bg-indigo-950/80 dark:text-indigo-300 dark:ring-indigo-800/70">
-                8 Housemates · Fixed Weekly Roster
-              </span>
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
               Dorm Cleaning Timetable
@@ -669,14 +666,6 @@ export default function App() {
                 Reset View
               </button>
             )}
-
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:bg-indigo-50/60 hover:shadow active:translate-y-0 active:scale-[0.98] sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-indigo-500 dark:hover:bg-slate-700 cursor-pointer"
-            >
-              Print
-            </button>
           </div>
         </header>
 
