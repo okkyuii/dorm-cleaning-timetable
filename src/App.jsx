@@ -18,14 +18,13 @@ import {
   serverTimestamp,
 } from 'firebase/firestore';
 
-// 1. Replace these with your Firebase Web App config values
 const FIREBASE_CONFIG = {
-  apiKey: 'YOUR_API_KEY',
-  authDomain: 'YOUR_PROJECT_ID.firebaseapp.com',
-  projectId: 'YOUR_PROJECT_ID',
-  storageBucket: 'YOUR_PROJECT_ID.firebasestorage.app',
-  messagingSenderId: 'YOUR_SENDER_ID',
-  appId: 'YOUR_APP_ID',
+  apiKey: "AIzaSyDpJ66sWXq86x5wo2teGPE8r7e61IY8Uo8",
+  authDomain: "dorm-cleaning-timetable.firebaseapp.com",
+  projectId: "dorm-cleaning-timetable",
+  storageBucket: "dorm-cleaning-timetable.firebasestorage.app",
+  messagingSenderId: "819640603226",
+  appId: "1:819640603226:web:c175e41a6ad7710d66fe63"
 };
 
 const isFirebaseConfigured = Boolean(
