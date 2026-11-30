@@ -179,11 +179,15 @@ export default function App() {
     }
   });
 
+  // Center-expanding circular transition overlay
+  const [themeTransition, setThemeTransition] = useState(null); // { id, toDark }
+  const transitionTimerRef = useRef(null);
+
   const [selectedHousemate, setSelectedHousemate] = useState('all');
   const [selectedDay, setSelectedDay] = useState(todayName);
   const [activeTaskFilter, setActiveTaskFilter] = useState('all');
 
-  // Completed tasks map: { "danee__Monday": { doneBy: "...", at: "..." } }
+  // Completed tasks map: { "danee__Monday": { doneBy: "...", task: "...", day: "..." } }
   const [completedTasks, setCompletedTasks] = useState(() => {
     try {
       const raw = localStorage.getItem('dorm_completed_tasks');
@@ -224,6 +228,29 @@ export default function App() {
       // ignore storage errors
     }
   }, [darkMode]);
+
+  useEffect(() => {
+    return () => {
+      if (transitionTimerRef.current) {
+        clearTimeout(transitionTimerRef.current);
+      }
+    };
+  }, []);
+
+  function handleToggleTheme() {
+    const nextDark = !darkMode;
+    setDarkMode(nextDark);
+    setThemeTransition({
+      id: Date.now(),
+      toDark: nextDark,
+    });
+    if (transitionTimerRef.current) {
+      clearTimeout(transitionTimerRef.current);
+    }
+    transitionTimerRef.current = setTimeout(() => {
+      setThemeTransition(null);
+    }, 680);
+  }
 
   useEffect(() => {
     try {
@@ -464,8 +491,21 @@ export default function App() {
   }
 
   return (
-    <div className="font-sans min-h-screen bg-gradient-to-br from-slate-100 via-indigo-50/50 to-emerald-50/40 text-slate-900 antialiased transition-colors duration-300 selection:bg-indigo-200 selection:text-indigo-950 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950/60 dark:text-slate-100 dark:selection:bg-indigo-700 dark:selection:text-white">
-      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
+    <div className="font-sans relative min-h-screen bg-gradient-to-br from-slate-100 via-indigo-50/50 to-emerald-50/40 text-slate-900 antialiased transition-colors duration-300 selection:bg-indigo-200 selection:text-indigo-950 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950/60 dark:text-slate-100 dark:selection:bg-indigo-700 dark:selection:text-white">
+      {/* Center-Expanding Circular Theme Reveal */}
+      {themeTransition && (
+        <div
+          key={themeTransition.id}
+          aria-hidden="true"
+          className={`no-print pointer-events-none fixed inset-0 z-50 animate-center-theme-expand ${
+            themeTransition.toDark
+              ? 'bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950'
+              : 'bg-gradient-to-br from-white via-indigo-50/80 to-emerald-50/80'
+          }`}
+        />
+      )}
+
+      <div className="relative z-10 mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
         {/* Hero Header */}
         <header className="no-print animate-fade-up flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white/90 px-6 py-5 shadow-sm backdrop-blur-md transition-all duration-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900/90">
           <div className="space-y-1.5">
@@ -490,7 +530,7 @@ export default function App() {
             {/* Dark Mode Toggle */}
             <button
               type="button"
-              onClick={() => setDarkMode((prev) => !prev)}
+              onClick={handleToggleTheme}
               aria-label="Toggle dark mode"
               className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:bg-indigo-50/60 active:translate-y-0 active:scale-[0.98] sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-indigo-500 dark:hover:bg-slate-700 cursor-pointer"
             >

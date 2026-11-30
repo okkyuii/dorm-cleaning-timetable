@@ -44,6 +44,21 @@
   }
 }
 
+@keyframes centerThemeExpand {
+  0% {
+    clip-path: circle(0% at 50% 50%);
+    opacity: 0.92;
+  }
+  65% {
+    clip-path: circle(85% at 50% 50%);
+    opacity: 0.85;
+  }
+  100% {
+    clip-path: circle(165% at 50% 50%);
+    opacity: 0;
+  }
+}
+
 @layer utilities {
   .animate-fade-up {
     animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -59,6 +74,17 @@
 
   .animate-soft-pulse {
     animation: softPulse 2.4s ease-in-out infinite;
+  }
+
+  .animate-center-theme-expand {
+    animation: centerThemeExpand 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-center-theme-expand {
+    animation: none !important;
+    opacity: 0 !important;
   }
 }
 
