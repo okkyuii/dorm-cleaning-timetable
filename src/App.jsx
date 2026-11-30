@@ -180,7 +180,7 @@ export default function App() {
   });
 
   // Center-expanding circular transition overlay
-  const [themeTransition, setThemeTransition] = useState(null); // { id, toDark }
+  const [themeTransition, setThemeTransition] = useState(null);
   const transitionTimerRef = useRef(null);
 
   const [selectedHousemate, setSelectedHousemate] = useState('all');
@@ -206,7 +206,7 @@ export default function App() {
       id: 'welcome-1',
       senderName: 'Dorm Board',
       senderEmail: 'dorm@local',
-      text: 'Fixed weekly schedule is active. Sign in with Google to post live chat messages.',
+      text: 'Fixed weekly schedule is active.',
       createdAtLabel: 'Pinned',
     },
   ]);
@@ -269,9 +269,9 @@ export default function App() {
     return () => unsub();
   }, []);
 
-  // Sync task completions from Firestore when signed in
+  // Sync task completions from Firestore even when signed out
   useEffect(() => {
-    if (!isFirebaseConfigured || !db || !user) return;
+    if (!isFirebaseConfigured || !db) return;
 
     const unsub = onSnapshot(
       collection(db, 'dorm_task_completions'),
@@ -293,10 +293,11 @@ export default function App() {
     );
 
     return () => unsub();
-  }, [user]);
+  }, []);
 
+  // Load live chat messages from Firestore even when signed out
   useEffect(() => {
-    if (!isFirebaseConfigured || !db || !user) return;
+    if (!isFirebaseConfigured || !db) return;
 
     const q = query(
       collection(db, 'dorm_chat_messages'),
@@ -329,7 +330,7 @@ export default function App() {
     );
 
     return () => unsub();
-  }, [user]);
+  }, []);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -339,17 +340,17 @@ export default function App() {
     if (!task) return;
     const key = makeTaskKey(housemate, day);
     const isCurrentlyDone = Boolean(completedTasks[key]);
+    const actorName = user?.displayName || user?.email || 'Housemate';
     setTogglingKey(key);
     setChatError('');
 
-    // Optimistic update
     setCompletedTasks((prev) => {
       const copy = { ...prev };
       if (isCurrentlyDone) {
         delete copy[key];
       } else {
         copy[key] = {
-          doneBy: user?.displayName || user?.email || 'Local',
+          doneBy: actorName,
           task,
           day,
         };
@@ -357,7 +358,7 @@ export default function App() {
       return copy;
     });
 
-    if (isFirebaseConfigured && db && user) {
+    if (isFirebaseConfigured && db) {
       try {
         const ref = doc(db, 'dorm_task_completions', key);
         if (isCurrentlyDone) {
@@ -367,8 +368,8 @@ export default function App() {
             housemate,
             day,
             task,
-            doneBy: user.displayName || user.email || 'Housemate',
-            doneByUid: user.uid,
+            doneBy: actorName,
+            doneByUid: user?.uid || null,
             updatedAt: serverTimestamp(),
           });
         }
@@ -385,7 +386,7 @@ export default function App() {
     setChatError('');
     setCompletedTasks({});
 
-    if (isFirebaseConfigured && db && user) {
+    if (isFirebaseConfigured && db) {
       try {
         const snap = await getDocs(collection(db, 'dorm_task_completions'));
         await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)));
@@ -468,8 +469,8 @@ export default function App() {
     if (!trimmed) return;
     setChatError('');
 
-    if (!isFirebaseConfigured || !db || !user) {
-      setChatError('Sign in with Google and configure Firebase to save chat messages.');
+    if (!isFirebaseConfigured || !db) {
+      setChatError('Configure Firebase to save chat messages.');
       return;
     }
 
@@ -477,9 +478,9 @@ export default function App() {
     try {
       await addDoc(collection(db, 'dorm_chat_messages'), {
         text: trimmed,
-        senderName: user.displayName || user.email || 'Housemate',
-        senderEmail: user.email || '',
-        senderUid: user.uid,
+        senderName: user?.displayName || user?.email || 'Housemate',
+        senderEmail: user?.email || '',
+        senderUid: user?.uid || null,
         createdAt: serverTimestamp(),
       });
       setDraft('');
@@ -944,8 +945,10 @@ export default function App() {
               </h2>
               <p className="text-xs text-slate-600 sm:text-sm dark:text-slate-400">
                 {isFirebaseConfigured
-                  ? 'Sign in with Google to coordinate cleaning swaps and updates'
-                  : 'Preview mode — configure Firebase to enable live Google SSO chat'}
+                  ? user
+                    ? 'Posting with your Google account'
+                    : 'Live chat visible to everyone · Sign in with Google to show your name'
+                  : 'Preview mode — configure Firebase to enable live chat'}
               </p>
             </div>
 
@@ -985,11 +988,7 @@ export default function App() {
           )}
 
           <div className="mb-4 flex max-h-72 flex-col gap-2.5 overflow-y-auto rounded-xl border border-slate-200/90 bg-slate-50/80 p-3.5 dark:border-slate-800 dark:bg-slate-950/60">
-            {isFirebaseConfigured && !user ? (
-              <p className="py-6 text-center text-sm text-slate-500 dark:text-slate-400">
-                Sign in with Google above to view and post housemate messages.
-              </p>
-            ) : messages.length === 0 ? (
+            {messages.length === 0 ? (
               <p className="py-6 text-center text-sm text-slate-500 dark:text-slate-400">
                 No messages yet. Say hello to start the thread!
               </p>
@@ -1017,19 +1016,14 @@ export default function App() {
           <form onSubmit={handleSendMessage} className="flex flex-col gap-2.5 sm:flex-row">
             <input
               type="text"
-              placeholder={
-                !isFirebaseConfigured || user
-                  ? 'Write a message (e.g., swapping buang sampah today)...'
-                  : 'Sign in with Google to type a message...'
-              }
+              placeholder="Write a message (e.g., swapping buang sampah today)..."
               value={draft}
-              disabled={isFirebaseConfigured && !user}
               onChange={(e) => setDraft(e.target.value)}
-              className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-all duration-200 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:disabled:bg-slate-800/50 dark:disabled:text-slate-600"
+              className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-all duration-200 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500"
             />
             <button
               type="submit"
-              disabled={sending || (isFirebaseConfigured && !user)}
+              disabled={sending}
               className="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-indigo-600 hover:shadow active:translate-y-0 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:hover:translate-y-0 disabled:hover:shadow-none dark:bg-indigo-600 dark:hover:bg-indigo-500 dark:disabled:bg-slate-800 dark:disabled:text-slate-600 cursor-pointer"
             >
               {sending ? 'Sending...' : 'Send'}
