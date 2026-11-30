@@ -44,47 +44,33 @@
   }
 }
 
-/* GPU-composited center circle expansion (smooth on iPhone & iPad Safari) */
-@keyframes themeCircleExpand {
-  0% {
-    opacity: 0.92;
-    transform: translate3d(-50%, -50%, 0) scale(0.02);
-  }
-  65% {
-    opacity: 0.78;
-    transform: translate3d(-50%, -50%, 0) scale(1.25);
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(-50%, -50%, 0) scale(2.4);
-  }
-}
-
-/* Gentle floating background orbs/shapes */
-@keyframes floatDriftA {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(24px, -28px, 0) scale(1.06);
-  }
-}
-
-@keyframes floatDriftB {
+/* Crisp floating motifs (stars, pluses, diamonds) */
+@keyframes motifDriftA {
   0%, 100% {
     transform: translate3d(0, 0, 0) rotate(0deg);
   }
   50% {
-    transform: translate3d(-28px, 22px, 0) rotate(8deg);
+    transform: translate3d(14px, -18px, 0) rotate(12deg);
   }
 }
 
-@keyframes floatBob {
+@keyframes motifDriftB {
   0%, 100% {
-    transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0) rotate(0deg);
   }
   50% {
-    transform: translate3d(0, -16px, 0);
+    transform: translate3d(-16px, 14px, 0) rotate(-14deg);
+  }
+}
+
+@keyframes motifTwinkle {
+  0%, 100% {
+    opacity: 0.45;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: translate3d(0, -10px, 0) scale(1.08);
   }
 }
 
@@ -117,6 +103,13 @@
   }
 }
 
+/* Smooth view transition across PC & modern mobile browsers */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.34s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @layer utilities {
   .animate-fade-up {
     animation: fadeSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -134,24 +127,19 @@
     animation: softPulse 2.4s ease-in-out infinite;
   }
 
-  .animate-theme-circle {
-    animation: themeCircleExpand 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  .animate-motif-a {
+    animation: motifDriftA 13s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  .animate-motif-b {
+    animation: motifDriftB 16s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  .animate-motif-twinkle {
+    animation: motifTwinkle 9s ease-in-out infinite;
     will-change: transform, opacity;
-  }
-
-  .animate-float-a {
-    animation: floatDriftA 14s ease-in-out infinite;
-    will-change: transform;
-  }
-
-  .animate-float-b {
-    animation: floatDriftB 17s ease-in-out infinite;
-    will-change: transform;
-  }
-
-  .animate-float-bob {
-    animation: floatBob 11s ease-in-out infinite;
-    will-change: transform;
   }
 
   .animate-toast-in {
@@ -164,15 +152,19 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-theme-circle,
-  .animate-float-a,
-  .animate-float-b,
-  .animate-float-bob,
+  .animate-motif-a,
+  .animate-motif-b,
+  .animate-motif-twinkle,
   .animate-toast-in,
   .animate-gentle-shake,
   .animate-fade-up {
     animation: none !important;
     opacity: 1 !important;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
   }
 }
 

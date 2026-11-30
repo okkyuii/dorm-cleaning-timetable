@@ -158,6 +158,15 @@ const TASK_META = {
   },
 };
 
+const FLOATING_MOTIFS = [
+  { id: 'm1', symbol: '✦', className: 'top-20 left-[7%] text-base text-indigo-500/40 dark:text-indigo-400/35 animate-motif-a' },
+  { id: 'm2', symbol: '+', className: 'top-36 right-[9%] text-lg font-bold text-emerald-600/35 dark:text-emerald-400/30 animate-motif-b' },
+  { id: 'm3', symbol: '◇', className: 'top-[46%] left-[4%] text-sm text-sky-600/35 dark:text-sky-400/30 animate-motif-twinkle' },
+  { id: 'm4', symbol: '✦', className: 'top-[58%] right-[6%] text-sm text-amber-600/40 dark:text-amber-300/30 animate-motif-a' },
+  { id: 'm5', symbol: '+', className: 'bottom-28 left-[12%] text-base font-bold text-indigo-500/35 dark:text-indigo-400/30 animate-motif-b' },
+  { id: 'm6', symbol: '◇', className: 'bottom-20 right-[14%] text-base text-emerald-600/35 dark:text-emerald-400/30 animate-motif-twinkle' },
+];
+
 function getTodayDayName() {
   const jsDay = new Date().getDay();
   return jsDay === 0 ? 'Sunday' : DAYS[jsDay - 1];
@@ -178,10 +187,6 @@ export default function App() {
       return false;
     }
   });
-
-  // Smooth center-expanding circular theme pulse
-  const [themeTransition, setThemeTransition] = useState(null);
-  const transitionTimerRef = useRef(null);
 
   // Toast notification state
   const [toast, setToast] = useState(null);
@@ -267,25 +272,30 @@ export default function App() {
 
   useEffect(() => {
     return () => {
-      if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
       if (shakeTimerRef.current) clearTimeout(shakeTimerRef.current);
     };
   }, []);
 
+  function applyThemeClass(nextDark) {
+    const root = document.documentElement;
+    if (nextDark) {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    setDarkMode(nextDark);
+  }
+
   function handleToggleTheme() {
     const nextDark = !darkMode;
-    setDarkMode(nextDark);
-    setThemeTransition({
-      id: Date.now(),
-      toDark: nextDark,
-    });
-    if (transitionTimerRef.current) {
-      clearTimeout(transitionTimerRef.current);
+    if (typeof document !== 'undefined' && typeof document.startViewTransition === 'function') {
+      document.startViewTransition(() => {
+        applyThemeClass(nextDark);
+      });
+    } else {
+      applyThemeClass(nextDark);
     }
-    transitionTimerRef.current = setTimeout(() => {
-      setThemeTransition(null);
-    }, 640);
   }
 
   useEffect(() => {
@@ -555,34 +565,21 @@ export default function App() {
   const isChatLocked = isFirebaseConfigured && !user;
 
   return (
-    <div className="font-sans relative min-h-dvh overflow-x-clip bg-gradient-to-br from-slate-100 via-indigo-50/50 to-emerald-50/40 text-slate-900 antialiased transition-colors duration-300 selection:bg-indigo-200 selection:text-indigo-950 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950/60 dark:text-slate-100 dark:selection:bg-indigo-700 dark:selection:text-white">
-      {/* Floating Ambient Background Shapes (iPhone, iPad & Desktop friendly) */}
+    <div className="font-sans relative min-h-dvh overflow-x-clip bg-gradient-to-br from-slate-100 via-indigo-50/50 to-emerald-50/40 text-slate-900 antialiased transition-colors duration-200 selection:bg-indigo-200 selection:text-indigo-950 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950/60 dark:text-slate-100 dark:selection:bg-indigo-700 dark:selection:text-white">
+      {/* Crisp Floating Background Motifs */}
       <div
         aria-hidden="true"
-        className="no-print pointer-events-none fixed inset-0 z-0 overflow-hidden"
+        className="no-print pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
       >
-        <div className="animate-float-a absolute -top-24 -left-24 h-72 w-72 rounded-full bg-indigo-300/25 blur-2xl sm:h-96 sm:w-96 dark:bg-indigo-600/15" />
-        <div className="animate-float-b absolute top-1/3 -right-20 h-64 w-64 rounded-full bg-emerald-300/25 blur-2xl sm:h-80 sm:w-80 dark:bg-emerald-500/12" />
-        <div className="animate-float-bob absolute -bottom-24 left-1/4 h-72 w-72 rounded-full bg-sky-300/20 blur-2xl sm:h-96 sm:w-96 dark:bg-sky-500/12" />
-
-        {/* Subtle Floating Geometric Accents */}
-        <div className="animate-float-bob hidden sm:block absolute top-28 right-[14%] h-4 w-4 rotate-12 rounded-md border border-indigo-400/35 bg-indigo-400/10 dark:border-indigo-400/25" />
-        <div className="animate-float-a hidden sm:block absolute bottom-36 left-[10%] h-5 w-5 rounded-full border border-emerald-400/35 bg-emerald-400/10 dark:border-emerald-400/25" />
-        <div className="animate-float-b hidden md:block top-[58%] right-[8%] h-3.5 w-3.5 rounded-full bg-amber-400/25 dark:bg-amber-300/15" />
+        {FLOATING_MOTIFS.map((item) => (
+          <span
+            key={item.id}
+            className={`pointer-events-none fixed leading-none ${item.className}`}
+          >
+            {item.symbol}
+          </span>
+        ))}
       </div>
-
-      {/* Smooth Center-Expanding Circular Theme Wave */}
-      {themeTransition && (
-        <div
-          key={themeTransition.id}
-          aria-hidden="true"
-          className={`no-print animate-theme-circle pointer-events-none fixed top-1/2 left-1/2 z-50 h-[140vmax] w-[140vmax] rounded-full ${
-            themeTransition.toDark
-              ? 'bg-slate-950/85'
-              : 'bg-white/85'
-          }`}
-        />
-      )}
 
       {/* Floating Toast Notification */}
       {toast && (
@@ -627,7 +624,7 @@ export default function App() {
 
       <div className="relative z-10 mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
         {/* Hero Header */}
-        <header className="no-print animate-fade-up flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white/95 px-5 py-5 shadow-sm transition-shadow duration-300 hover:shadow-md sm:px-6 dark:border-slate-800 dark:bg-slate-900/95">
+        <header className="no-print animate-fade-up flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white/95 px-5 py-5 shadow-sm transition-shadow duration-200 hover:shadow-md sm:px-6 dark:border-slate-800 dark:bg-slate-900/95">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200/80 dark:bg-emerald-950/80 dark:text-emerald-300 dark:ring-emerald-800/70">
@@ -685,7 +682,7 @@ export default function App() {
         {/* Weekly Completion Progress Bar */}
         <section
           style={{ animationDelay: '50ms' }}
-          className="no-print animate-fade-up rounded-2xl border border-slate-200/80 bg-white/95 px-5 py-4 shadow-sm transition-shadow duration-300 dark:border-slate-800 dark:bg-slate-900/95"
+          className="no-print animate-fade-up rounded-2xl border border-slate-200/80 bg-white/95 px-5 py-4 shadow-sm transition-shadow duration-200 dark:border-slate-800 dark:bg-slate-900/95"
         >
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2">
@@ -822,7 +819,7 @@ export default function App() {
           {/* Selected Day Assignment Card with Checkmarks */}
           <div
             key={`${selectedDay}-${activeTaskFilter}`}
-            className="animate-msg-pop flex flex-col justify-between rounded-xl border border-indigo-100/90 bg-gradient-to-br from-indigo-50/85 via-white to-emerald-50/40 p-4 transition-all duration-300 lg:col-span-5 dark:border-slate-800 dark:from-slate-800/90 dark:via-slate-900 dark:to-indigo-950/50"
+            className="animate-msg-pop flex flex-col justify-between rounded-xl border border-indigo-100/90 bg-gradient-to-br from-indigo-50/85 via-white to-emerald-50/40 p-4 transition-colors duration-200 lg:col-span-5 dark:border-slate-800 dark:from-slate-800/90 dark:via-slate-900 dark:to-indigo-950/50"
           >
             <div>
               <div className="mb-2.5 flex items-center justify-between gap-2">
@@ -907,7 +904,7 @@ export default function App() {
         {/* Weekly Timetable Table */}
         <section
           style={{ animationDelay: '150ms' }}
-          className="animate-fade-up overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm transition-shadow duration-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
+          className="animate-fade-up overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
         >
           <div className="overflow-x-auto">
             <table className="w-full min-w-[840px] table-fixed border-collapse text-center">
@@ -1055,7 +1052,7 @@ export default function App() {
         {/* Housemate Chat */}
         <section
           style={{ animationDelay: '240ms' }}
-          className="no-print animate-fade-up rounded-2xl border border-slate-200/80 bg-white/95 p-5 shadow-sm transition-shadow duration-300 hover:shadow-md sm:p-6 dark:border-slate-800 dark:bg-slate-900/95"
+          className="no-print animate-fade-up rounded-2xl border border-slate-200/80 bg-white/95 p-5 shadow-sm transition-shadow duration-200 hover:shadow-md sm:p-6 dark:border-slate-800 dark:bg-slate-900/95"
         >
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
