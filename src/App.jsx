@@ -183,6 +183,14 @@ export default function App() {
   const [themeTransition, setThemeTransition] = useState(null);
   const transitionTimerRef = useRef(null);
 
+  // Toast notification state
+  const [toast, setToast] = useState(null); // { id, message, showSignIn, tone }
+  const toastTimerRef = useRef(null);
+
+  // Shake feedback when signed-out user tries to send
+  const [composerShake, setComposerShake] = useState(false);
+  const shakeTimerRef = useRef(null);
+
   const [selectedHousemate, setSelectedHousemate] = useState('all');
   const [selectedDay, setSelectedDay] = useState(todayName);
   const [activeTaskFilter, setActiveTaskFilter] = useState('all');
@@ -206,7 +214,7 @@ export default function App() {
       id: 'welcome-1',
       senderName: 'Dorm Board',
       senderEmail: 'dorm@local',
-      text: 'Fixed weekly schedule is active.',
+      text: 'Fixed weekly schedule is active. Anyone can read chat; sign in with Google to post.',
       createdAtLabel: 'Pinned',
     },
   ]);
@@ -214,6 +222,34 @@ export default function App() {
   const [chatError, setChatError] = useState('');
   const [sending, setSending] = useState(false);
   const chatEndRef = useRef(null);
+
+  function showToast(message, { showSignIn = false, tone = 'info' } = {}) {
+    setToast({
+      id: Date.now(),
+      message,
+      showSignIn,
+      tone,
+    });
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = setTimeout(() => {
+      setToast(null);
+    }, 4500);
+  }
+
+  function triggerComposerShake() {
+    setComposerShake(false);
+    if (shakeTimerRef.current) {
+      clearTimeout(shakeTimerRef.current);
+    }
+    requestAnimationFrame(() => {
+      setComposerShake(true);
+      shakeTimerRef.current = setTimeout(() => {
+        setComposerShake(false);
+      }, 380);
+    });
+  }
 
   useEffect(() => {
     const root = document.documentElement;
@@ -231,9 +267,9 @@ export default function App() {
 
   useEffect(() => {
     return () => {
-      if (transitionTimerRef.current) {
-        clearTimeout(transitionTimerRef.current);
-      }
+      if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      if (shakeTimerRef.current) clearTimeout(shakeTimerRef.current);
     };
   }, []);
 
@@ -295,7 +331,7 @@ export default function App() {
     return () => unsub();
   }, []);
 
-  // Load live chat messages from Firestore even when signed out
+  // Read live chat messages from Firestore even when signed out
   useEffect(() => {
     if (!isFirebaseConfigured || !db) return;
 
@@ -443,13 +479,16 @@ export default function App() {
   async function handleGoogleLogin() {
     setChatError('');
     if (!isFirebaseConfigured || !auth) {
-      setChatError('Add your Firebase config in FIREBASE_CONFIG first to use Google Sign-In.');
+      showToast('Add your Firebase config in FIREBASE_CONFIG first.', { tone: 'warn' });
       return;
     }
     try {
       await signInWithPopup(auth, googleProvider);
+      showToast('Signed in with Google — you can post in chat now.', { tone: 'success' });
     } catch (err) {
-      setChatError(err.message || 'Google sign-in failed.');
+      const msg = err.message || 'Google sign-in failed.';
+      setChatError(msg);
+      showToast(msg, { tone: 'warn' });
     }
   }
 
@@ -458,8 +497,19 @@ export default function App() {
     if (!auth) return;
     try {
       await signOut(auth);
+      showToast('Signed out — chat is still visible in read-only mode.', { tone: 'info' });
     } catch (err) {
       setChatError(err.message || 'Sign-out failed.');
+    }
+  }
+
+  function handleLockedComposerClick() {
+    if (isFirebaseConfigured && !user) {
+      triggerComposerShake();
+      showToast('Sign in with Google to send chat messages.', {
+        showSignIn: true,
+        tone: 'warn',
+      });
     }
   }
 
@@ -474,22 +524,35 @@ export default function App() {
       return;
     }
 
+    if (!user) {
+      triggerComposerShake();
+      showToast('You need to sign in with Google before posting in chat.', {
+        showSignIn: true,
+        tone: 'warn',
+      });
+      return;
+    }
+
     setSending(true);
     try {
       await addDoc(collection(db, 'dorm_chat_messages'), {
         text: trimmed,
-        senderName: user?.displayName || user?.email || 'Housemate',
-        senderEmail: user?.email || '',
-        senderUid: user?.uid || null,
+        senderName: user.displayName || user.email || 'Housemate',
+        senderEmail: user.email || '',
+        senderUid: user.uid,
         createdAt: serverTimestamp(),
       });
       setDraft('');
     } catch (err) {
-      setChatError(err.message || 'Could not send message.');
+      const msg = err.message || 'Could not send message.';
+      setChatError(msg);
+      showToast(msg, { tone: 'warn' });
     } finally {
       setSending(false);
     }
   }
+
+  const isChatLocked = isFirebaseConfigured && !user;
 
   return (
     <div className="font-sans relative min-h-screen bg-gradient-to-br from-slate-100 via-indigo-50/50 to-emerald-50/40 text-slate-900 antialiased transition-colors duration-300 selection:bg-indigo-200 selection:text-indigo-950 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950/60 dark:text-slate-100 dark:selection:bg-indigo-700 dark:selection:text-white">
@@ -504,6 +567,47 @@ export default function App() {
               : 'bg-gradient-to-br from-white via-indigo-50/80 to-emerald-50/80'
           }`}
         />
+      )}
+
+      {/* Floating Toast Notification */}
+      {toast && (
+        <div
+          key={toast.id}
+          role="status"
+          aria-live="polite"
+          className="no-print animate-toast-in fixed bottom-5 right-5 z-50 flex max-w-sm items-center gap-3 rounded-2xl border border-slate-200/90 bg-white/95 px-4 py-3 text-xs font-medium text-slate-900 shadow-xl backdrop-blur-md sm:text-sm dark:border-slate-700 dark:bg-slate-900/95 dark:text-slate-100"
+        >
+          <span
+            className={`h-2.5 w-2.5 shrink-0 rounded-full ${
+              toast.tone === 'success'
+                ? 'bg-emerald-500'
+                : toast.tone === 'warn'
+                ? 'bg-amber-500'
+                : 'bg-indigo-500'
+            }`}
+          />
+          <p className="flex-1 leading-snug">{toast.message}</p>
+          {toast.showSignIn && (
+            <button
+              type="button"
+              onClick={() => {
+                setToast(null);
+                handleGoogleLogin();
+              }}
+              className="shrink-0 rounded-lg bg-indigo-600 px-2.5 py-1.5 text-xs font-semibold text-white transition-all duration-200 hover:bg-indigo-700 active:scale-95 cursor-pointer"
+            >
+              Sign in
+            </button>
+          )}
+          <button
+            type="button"
+            aria-label="Dismiss notification"
+            onClick={() => setToast(null)}
+            className="shrink-0 rounded-md px-1.5 py-0.5 text-xs font-bold text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200 cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
       )}
 
       <div className="relative z-10 mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
@@ -940,14 +1044,21 @@ export default function App() {
         >
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
-                Housemate Chat
-              </h2>
+              <div className="flex items-center gap-2">
+                <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+                  Housemate Chat
+                </h2>
+                {isChatLocked && (
+                  <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 ring-1 ring-amber-300/70 dark:bg-amber-950/80 dark:text-amber-300 dark:ring-amber-800/70">
+                    Read-only · Sign in to post
+                  </span>
+                )}
+              </div>
               <p className="text-xs text-slate-600 sm:text-sm dark:text-slate-400">
                 {isFirebaseConfigured
                   ? user
-                    ? 'Posting with your Google account'
-                    : 'Live chat visible to everyone · Sign in with Google to show your name'
+                    ? 'Signed in — your messages post live to housemates'
+                    : 'Everyone can read messages · Sign in with Google to send replies'
                   : 'Preview mode — configure Firebase to enable live chat'}
               </p>
             </div>
@@ -1013,20 +1124,50 @@ export default function App() {
             <div ref={chatEndRef} />
           </div>
 
-          <form onSubmit={handleSendMessage} className="flex flex-col gap-2.5 sm:flex-row">
+          {/* Sign-In Notice Banner When Signed Out */}
+          {isChatLocked && (
+            <div className="animate-msg-pop mb-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200/90 bg-amber-50/80 px-4 py-3 text-xs text-amber-950 sm:text-sm dark:border-amber-900/70 dark:bg-amber-950/40 dark:text-amber-200">
+              <div className="flex items-center gap-2">
+                <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-200/80 text-[11px] font-bold text-amber-900 dark:bg-amber-900 dark:text-amber-200">
+                  !
+                </span>
+                <span>You need to sign in with Google to post messages in Housemate Chat.</span>
+              </div>
+              <button
+                type="button"
+                onClick={handleGoogleLogin}
+                className="rounded-lg bg-amber-700 px-3 py-1.5 text-xs font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-amber-800 active:scale-95 dark:bg-amber-600 dark:hover:bg-amber-500 cursor-pointer"
+              >
+                Sign in with Google
+              </button>
+            </div>
+          )}
+
+          <form
+            onSubmit={handleSendMessage}
+            onClick={isChatLocked ? handleLockedComposerClick : undefined}
+            className={`flex flex-col gap-2.5 sm:flex-row ${
+              composerShake ? 'animate-gentle-shake' : ''
+            }`}
+          >
             <input
               type="text"
-              placeholder="Write a message (e.g., swapping buang sampah today)..."
+              placeholder={
+                isChatLocked
+                  ? 'Sign in with Google to write a message...'
+                  : 'Write a message (e.g., swapping buang sampah today)...'
+              }
               value={draft}
+              disabled={isChatLocked}
               onChange={(e) => setDraft(e.target.value)}
-              className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-all duration-200 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500"
+              className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-all duration-200 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 disabled:cursor-not-allowed disabled:border-amber-200 disabled:bg-amber-50/40 disabled:text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:disabled:border-slate-800 dark:disabled:bg-slate-900/70 dark:disabled:text-slate-500"
             />
             <button
               type="submit"
-              disabled={sending}
-              className="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-indigo-600 hover:shadow active:translate-y-0 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:hover:translate-y-0 disabled:hover:shadow-none dark:bg-indigo-600 dark:hover:bg-indigo-500 dark:disabled:bg-slate-800 dark:disabled:text-slate-600 cursor-pointer"
+              disabled={sending || isChatLocked}
+              className="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-indigo-600 hover:shadow active:translate-y-0 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 disabled:hover:translate-y-0 disabled:hover:shadow-none dark:bg-indigo-600 dark:hover:bg-indigo-500 dark:disabled:bg-slate-800 dark:disabled:text-slate-600 cursor-pointer"
             >
-              {sending ? 'Sending...' : 'Send'}
+              {sending ? 'Sending...' : isChatLocked ? 'Sign in to Send' : 'Send'}
             </button>
           </form>
         </section>
