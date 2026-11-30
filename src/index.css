@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @keyframes fadeSlideUp {
   from {
@@ -22,6 +23,18 @@
   }
 }
 
+@keyframes checkPop {
+  0% {
+    transform: scale(0.75);
+  }
+  60% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 @keyframes softPulse {
   0%, 100% {
     opacity: 1;
@@ -40,6 +53,10 @@
     animation: msgPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
+  .animate-check-pop {
+    animation: checkPop 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
   .animate-soft-pulse {
     animation: softPulse 2.4s ease-in-out infinite;
   }
@@ -52,6 +69,7 @@
 
   body {
     background: #ffffff !important;
+    color: #0f172a !important;
   }
 
   * {
