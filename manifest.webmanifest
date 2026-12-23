@@ -1,0 +1,9 @@
+{
+  "name": "Dorm Cleaning Timetable",
+  "short_name": "Dorm Roster",
+  "start_url": "/dorm-cleaning-timetable/",
+  "scope": "/dorm-cleaning-timetable/",
+  "display": "standalone",
+  "background_color": "#0E100E",
+  "theme_color": "#0E100E"
+}
