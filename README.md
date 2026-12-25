@@ -1,4 +1,10 @@
+<div align="center">
+
+<img src="branding/header.svg" width="780" alt="Dorm cleaning Timetable.">
+
 # Dorm Cleaning Timetable
+
+</div>
 
 A lightweight schedule for sharing household cleaning responsibilities.
 
@@ -25,3 +31,4 @@ Build with `npm run build` and inspect the build with `npm run preview`.
 If adapting this project for a different household, configure your own Firebase Web App and appropriate authentication and Firestore rules. Keep personal roster information, messages and credentials private.
 
 The existing site is hosted with GitHub Pages. The repository's deployment script is `npm run deploy`.
+
