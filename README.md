@@ -1,14 +1,8 @@
-<div align="center">
-
-<img src="branding/header.svg" width="780" alt="Dorm cleaning Timetable.">
-
 # Dorm Cleaning Timetable
-
-</div>
 
 A lightweight schedule for sharing household cleaning responsibilities.
 
-[![Open timetable](https://img.shields.io/badge/live-timetable-587a67?style=for-the-badge)](https://okkyuii.github.io/dorm-cleaning-timetable/)
+[Open timetable ↗](https://okkyuii.github.io/dorm-cleaning-timetable/)
 
 ## Features
 
