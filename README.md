@@ -1,15 +1,27 @@
 # Dorm Cleaning Timetable
 
-A free web app for your 8-housemate fixed dorm cleaning schedule (`buang sampah`, `kemas meja`, `cuci singki`, and `sapu lantai`), with blank unassigned cells, daily task lookup, housemate filter, print view, Google sign-in + Firebase chat, and GitHub Pages deployment (`npm run deploy`).
+A lightweight schedule for sharing household cleaning responsibilities.
 
-## Quick Start
+[![Open timetable](https://img.shields.io/badge/live-timetable-587a67?style=for-the-badge)](https://okkyuii.github.io/dorm-cleaning-timetable/)
 
-1. Extract this zip folder.
-2. Replace `YOUR_GITHUB_USERNAME` in `package.json` and `dorm-cleaning-roster` if you use a different repo name in `vite.config.js` and `package.json`.
-3. Paste your Firebase Web App credentials into `FIREBASE_CONFIG` inside `src/App.jsx` (and enable Google sign-in + Firestore in Firebase).
-4. Run:
-   ```bash
-   npm install
-   npm run deploy
-   ```
-5. In GitHub **Settings -> Pages**, deploy from the `gh-pages` branch (`/(root)`).
+## Features
+
+- Weekly roster for taking out rubbish, tidying tables, washing the sink, and sweeping floors.
+- Daily task lookup and housemate filter.
+- Print-friendly view, with unassigned tasks left blank.
+- Google sign-in and Firebase-backed chat.
+
+**Built with:** React, Vite, Tailwind CSS and Firebase.
+
+## Local development
+
+```sh
+npm install
+npm run dev
+```
+
+Build with `npm run build` and inspect the build with `npm run preview`.
+
+If adapting this project for a different household, configure your own Firebase Web App and appropriate authentication and Firestore rules. Keep personal roster information, messages and credentials private.
+
+The existing site is hosted with GitHub Pages. The repository's deployment script is `npm run deploy`.
