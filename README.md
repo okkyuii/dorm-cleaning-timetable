@@ -1,62 +1,78 @@
 <a href="https://roomroster-app.pages.dev/"><img src="public/roomroster-share-v2.png" alt="RoomRoster — A simpler way to share weekly chores" width="100%" /></a>
 
-<p align="center"><a href="https://roomroster-app.pages.dev/"><img src="public/roomroster-icon-192.png" alt="RoomRoster app icon" width="86" height="86" /></a></p>
+<h1 align="center">RoomRoster</h1>
 
-# RoomRoster
+<p align="center"><strong>A little more together.</strong><br>
+An easy way to organize shared chores, keep track of progress, and make household life a little simpler.</p>
 
-**A little more together.** A simple web app for keeping shared living spaces clean and household responsibilities organized. Originally known as Dorm Cleaning Timetable.
+<p align="center">
+<a href="https://github.com/okkyuii/roomroster/releases/tag/v2.0.0"><img src="https://img.shields.io/badge/release-v2.0.0-7b9b70?style=flat" alt="Release v2.0.0"></a>
+<img src="https://img.shields.io/badge/revision-2-c4dab8?style=flat" alt="Revision 2">
+<a href="https://github.com/okkyuii/roomroster/actions/workflows/build-check.yml"><img src="https://github.com/okkyuii/roomroster/actions/workflows/build-check.yml/badge.svg" alt="Build check"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT%20(code%20only)-c4dab8?style=flat" alt="MIT code license"></a>
+</p>
 
-![Release v2.0.0](https://img.shields.io/badge/release-v2.0.0-7b9b70?style=flat) ![Revision 2](https://img.shields.io/badge/revision-2-c4dab8?style=flat) [![Build check](https://github.com/okkyuii/roomroster/actions/workflows/build-check.yml/badge.svg)](https://github.com/okkyuii/roomroster/actions/workflows/build-check.yml) [![MIT code license](https://img.shields.io/badge/license-MIT%20(code%20only)-c4dab8?style=flat)](LICENSE)
+<p align="center">
+<a href="https://roomroster-app.pages.dev/"><strong>Open RoomRoster</strong></a> &nbsp;·&nbsp;
+<a href="https://github.com/okkyuii/roomroster/releases">Releases</a> &nbsp;·&nbsp;
+<a href="#performance-snapshot">Performance</a>
+</p>
 
-[Open RoomRoster](https://roomroster-app.pages.dev/) · [Build checks](https://github.com/okkyuii/roomroster/actions) · [License](LICENSE)
+---
 
-## What it does
+## A shared space, a shared routine
 
-- **Weekly cleaning roster:** organize rubbish disposal, table cleaning, sink washing and floor sweeping.
-- **Daily task lookup:** check assignments by day or filter by housemate.
-- **Shared progress:** keep track of completed cleaning tasks.
-- **Household chat:** communicate through Firebase-backed chat with Google sign-in.
-- **Print-friendly timetable:** view a clean schedule with unassigned tasks left blank.
+RoomRoster brings a weekly cleaning schedule, everyday tasks and household communication into one simple interface.
 
-## Technology
-
-| Layer | Tools |
+| Feature | What it does |
 | :--- | :--- |
-| Interface | React, Tailwind CSS |
-| Development and build | Vite, Node.js |
-| Shared data and sign-in | Firebase, Google authentication |
-| Hosting | Cloudflare Pages (free static hosting) |
+| Weekly roster | Organize cleaning responsibilities across the household. |
+| Daily tasks | Find assignments by day or housemate. |
+| Shared progress | Track completed chores together. |
+| Household chat | Stay in touch using Firebase and Google sign-in. |
+| Print-friendly view | Print a clean version of the schedule. |
 
 ## Performance snapshot
 
-[<img src="docs/performance/roomroster-performance.gif" alt="Animated frontend performance benchmark: JavaScript heap, main-thread CPU task time, page rendering, and gzip asset size" width="100%" />](docs/performance/performance.json)
+[<img src="docs/performance/roomroster-performance.gif" alt="Animated frontend benchmark showing JavaScript heap, main-thread CPU time, page rendering and compressed asset sizes" width="100%" />](docs/performance/performance.json)
 
-Measured on 2026-12-26 using headless Chrome 158.0.8127.88 on a GitHub-hosted Linux runner at 1280 × 800. The test loads the local static build and blocks all external requests, including Firebase. Memory is **JavaScript heap usage**, not total browser RAM; CPU is **main-thread task time** over the six-second sampling window, not system-wide CPU usage. GPU is not measured in this headless environment. These are reproducible test results, not live visitor telemetry.
+**About this test:** Measured on 26 December 2026 in headless Chrome 158 on a GitHub-hosted Linux runner, at 1280 × 800. The local static build was tested with Firebase and other external requests blocked. Memory is JavaScript heap usage; CPU measures main-thread task time over six seconds; GPU was not profiled. These are test measurements, not live visitor telemetry.
 
-[Raw benchmark data](docs/performance/performance.json) · [Benchmark run](https://github.com/okkyuii/roomroster/actions/runs/51934812697) · [Run a fresh benchmark](https://github.com/okkyuii/roomroster/actions/workflows/performance.yml)
+[Benchmark data](docs/performance/performance.json) · [Verified run](https://github.com/okkyuii/roomroster/actions/runs/51934812697) · [Benchmark workflow](https://github.com/okkyuii/roomroster/actions/workflows/performance.yml)
+
+## Built with
+
+| Layer | Technology |
+| :--- | :--- |
+| Frontend | React, Tailwind CSS |
+| Build | Vite, Node.js |
+| Shared data and authentication | Firebase, Google sign-in |
+| Hosting | Cloudflare Pages (free static hosting) |
 
 ## Getting started
 
-Use Node.js 24 (the version used by the GitHub build check).
+Use Node.js 24, then install the locked dependencies and start a local preview:
 
 ```sh
 npm ci
 npm run dev
 ```
 
-For a production build and a local preview:
+To build and preview the production frontend:
 
 ```sh
 npm run build
 npm run preview
 ```
 
-GitHub automatically checks the build on pushes and pull requests to `main`. Deployment is separate: publish the verified static build to Cloudflare Pages. The [former GitHub Pages address](https://okkyuii.github.io/dorm-cleaning-timetable/) now redirects to RoomRoster; keep its redirect in place. The old GitHub Pages deployment command has been retired.
+**Deployment:** GitHub Actions checks each change to `main`. Publish the verified static build separately to Cloudflare Pages. The [former GitHub Pages address](https://okkyuii.github.io/dorm-cleaning-timetable/) remains a legacy redirect; the old deployment script has been retired.
 
-## Adapting the project
-
-For another household, configure your own Firebase project, authentication and appropriate Firestore rules. Avoid putting sensitive personal information or credentials in the repository or shared data.
+For another household, configure a separate Firebase project and suitable authentication and database rules. Do not include private household information or credentials in public source code.
 
 ## License
 
-The original source code is licensed under the [MIT License](LICENSE). Personal information, user data, course materials, branding and third-party assets are not covered by that license.
+Original source code is available under the [MIT License](LICENSE). Personal information, user data, course materials, branding and third-party assets are excluded.
+
+---
+
+<p align="center"><sub>RoomRoster · v2.0.0 · Revision 2</sub></p>
