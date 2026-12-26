@@ -2,6 +2,8 @@
 
 A simple web app for keeping shared living spaces clean and household responsibilities organized.
 
+**Release:** v2.0.0 · **Revision:** 2
+
 [Open the timetable](https://okkyuii.github.io/dorm-cleaning-timetable/) · [Build checks](https://github.com/okkyuii/dorm-cleaning-timetable/actions) · [License](LICENSE)
 
 ## What it does
