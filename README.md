@@ -41,7 +41,7 @@ npm run build
 npm run preview
 ```
 
-GitHub automatically checks the build on pushes and pull requests to `main`. Deployment is separate; `npm run deploy` continues to publish the built site to the original GitHub Pages path. The main RoomRoster site is hosted on Cloudflare Pages using the same verified static build; the [former GitHub Pages address](https://okkyuii.github.io/dorm-cleaning-timetable/) redirects to RoomRoster.
+GitHub automatically checks the build on pushes and pull requests to `main`. Deployment is separate: publish the verified static build to Cloudflare Pages. The [former GitHub Pages address](https://okkyuii.github.io/dorm-cleaning-timetable/) now redirects to RoomRoster; keep its redirect in place rather than running the legacy `npm run deploy` script.
 
 ## Adapting the project
 
