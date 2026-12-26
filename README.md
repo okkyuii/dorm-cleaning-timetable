@@ -6,7 +6,7 @@
 
 ![Release v2.0.0](https://img.shields.io/badge/release-v2.0.0-7b9b70?style=flat) ![Revision 2](https://img.shields.io/badge/revision-2-c4dab8?style=flat) [![Build check](https://github.com/okkyuii/dorm-cleaning-timetable/actions/workflows/build-check.yml/badge.svg)](https://github.com/okkyuii/dorm-cleaning-timetable/actions/workflows/build-check.yml) [![MIT code license](https://img.shields.io/badge/license-MIT%20(code%20only)-c4dab8?style=flat)](LICENSE)
 
-[Open the original timetable](https://okkyuii.github.io/dorm-cleaning-timetable/) · [Build checks](https://github.com/okkyuii/dorm-cleaning-timetable/actions) · [License](LICENSE)
+[Open RoomRoster](https://roomroster-app.pages.dev/) · [Build checks](https://github.com/okkyuii/dorm-cleaning-timetable/actions) · [License](LICENSE)
 
 ## What it does
 
@@ -23,7 +23,7 @@
 | Interface | React, Tailwind CSS |
 | Development and build | Vite, Node.js |
 | Shared data and sign-in | Firebase, Google authentication |
-| Hosting | Static hosting (GitHub Pages compatible) |
+| Hosting | Cloudflare Pages (free static hosting) |
 
 ## Getting started
 
@@ -41,7 +41,7 @@ npm run build
 npm run preview
 ```
 
-GitHub automatically checks the build on pushes and pull requests to `main`. Deployment is separate; `npm run deploy` continues to publish the built site to the original GitHub Pages path. A relative asset base also supports static hosting at the domain root.
+GitHub automatically checks the build on pushes and pull requests to `main`. Deployment is separate; `npm run deploy` continues to publish the built site to the original GitHub Pages path. The main RoomRoster site is hosted on Cloudflare Pages using the same verified static build; the [original timetable](https://okkyuii.github.io/dorm-cleaning-timetable/) remains available.
 
 ## Adapting the project
 
