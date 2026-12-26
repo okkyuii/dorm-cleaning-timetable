@@ -2,7 +2,7 @@
 
 A simple web app for keeping shared living spaces clean and household responsibilities organized.
 
-**Release:** v2.0.0 · **Revision:** 2
+![Release v2.0.0](https://img.shields.io/badge/release-v2.0.0-7b9b70?style=flat) ![Revision 2](https://img.shields.io/badge/revision-2-c4dab8?style=flat) [![Build check](https://github.com/okkyuii/dorm-cleaning-timetable/actions/workflows/build-check.yml/badge.svg)](https://github.com/okkyuii/dorm-cleaning-timetable/actions/workflows/build-check.yml) [![MIT code license](https://img.shields.io/badge/license-MIT%20(code%20only)-c4dab8?style=flat)](LICENSE)
 
 [Open the timetable](https://okkyuii.github.io/dorm-cleaning-timetable/) · [Build checks](https://github.com/okkyuii/dorm-cleaning-timetable/actions) · [License](LICENSE)
 
