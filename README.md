@@ -1,5 +1,7 @@
 <a href="https://roomroster-app.pages.dev/"><img src="public/roomroster-share-v2.png" alt="RoomRoster — A simpler way to share weekly chores" width="100%" /></a>
 
+<p align="center"><a href="https://roomroster-app.pages.dev/"><img src="public/roomroster-icon-192.png" alt="RoomRoster app icon" width="86" height="86" /></a></p>
+
 # RoomRoster
 
 **A little more together.** A simple web app for keeping shared living spaces clean and household responsibilities organized. Originally known as Dorm Cleaning Timetable.
