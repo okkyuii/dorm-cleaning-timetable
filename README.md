@@ -27,6 +27,14 @@
 | Shared data and sign-in | Firebase, Google authentication |
 | Hosting | Cloudflare Pages (free static hosting) |
 
+## Performance snapshot
+
+[<img src="docs/performance/roomroster-performance.gif" alt="Animated frontend performance benchmark: JavaScript heap, main-thread CPU task time, page rendering, and gzip asset size" width="100%" />](docs/performance/performance.json)
+
+Measured on 2026-12-26 using headless Chrome 158.0.8127.88 on a GitHub-hosted Linux runner at 1280 × 800. The test loads the local static build and blocks all external requests, including Firebase. Memory is **JavaScript heap usage**, not total browser RAM; CPU is **main-thread task time** over the six-second sampling window, not system-wide CPU usage. GPU is not measured in this headless environment. These are reproducible test results, not live visitor telemetry.
+
+[Raw benchmark data](docs/performance/performance.json) · [Benchmark run](https://github.com/okkyuii/roomroster/actions/runs/51934812697) · [Run a fresh benchmark](https://github.com/okkyuii/roomroster/actions/workflows/performance.yml)
+
 ## Getting started
 
 Use Node.js 24 (the version used by the GitHub build check).

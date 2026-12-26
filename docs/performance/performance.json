@@ -1,0 +1,84 @@
+{
+  "test": "Local frontend render, external network blocked",
+  "benchmarkDate": "2026-12-26T10:29:49.819Z",
+  "revision": "962bfd4cb44b43dadd90022231e9f0ee129f1e36",
+  "browser": "Google Chrome 158.0.8127.88",
+  "runner": "Linux",
+  "viewport": "1280 × 800",
+  "windowSeconds": 6.031,
+  "renderedMs": 803,
+  "avgHeapMiB": 3.94,
+  "peakHeapMiB": 4.06,
+  "avgMainThreadPercent": 19.578,
+  "peakMainThreadPercent": 67.644,
+  "gpu": "Not measured (headless software rendering)",
+  "gzipJsBytes": 182651,
+  "gzipCssBytes": 6587,
+  "navigation": {
+    "domContentLoadedMs": 378.79999999993015,
+    "loadMs": 379,
+    "firstContentfulPaintMs": 856
+  },
+  "samples": [
+    {
+      "elapsedSeconds": 0.509,
+      "heapMiB": 3.81,
+      "mainThreadPercent": 67.644
+    },
+    {
+      "elapsedSeconds": 1.011,
+      "heapMiB": 3.84,
+      "mainThreadPercent": 20.024
+    },
+    {
+      "elapsedSeconds": 1.512,
+      "heapMiB": 3.84,
+      "mainThreadPercent": 10.85
+    },
+    {
+      "elapsedSeconds": 2.014,
+      "heapMiB": 3.89,
+      "mainThreadPercent": 10.361
+    },
+    {
+      "elapsedSeconds": 2.516,
+      "heapMiB": 3.9,
+      "mainThreadPercent": 10.056
+    },
+    {
+      "elapsedSeconds": 3.019,
+      "heapMiB": 3.9,
+      "mainThreadPercent": 12.979
+    },
+    {
+      "elapsedSeconds": 3.523,
+      "heapMiB": 3.94,
+      "mainThreadPercent": 13.637
+    },
+    {
+      "elapsedSeconds": 4.025,
+      "heapMiB": 3.94,
+      "mainThreadPercent": 12.816
+    },
+    {
+      "elapsedSeconds": 4.526,
+      "heapMiB": 4.05,
+      "mainThreadPercent": 15.729
+    },
+    {
+      "elapsedSeconds": 5.028,
+      "heapMiB": 4.05,
+      "mainThreadPercent": 17.05
+    },
+    {
+      "elapsedSeconds": 5.53,
+      "heapMiB": 4.06,
+      "mainThreadPercent": 20.103
+    },
+    {
+      "elapsedSeconds": 6.031,
+      "heapMiB": 4.06,
+      "mainThreadPercent": 23.682
+    }
+  ]
+}
