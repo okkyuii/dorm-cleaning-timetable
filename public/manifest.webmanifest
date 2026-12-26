@@ -1,0 +1,24 @@
+{
+  "name": "RoomRoster",
+  "short_name": "RoomRoster",
+  "description": "A simple weekly household cleaning roster.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#26372a",
+  "background_color": "#f0f2eb",
+  "icons": [
+    {
+      "src": "roomroster-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "roomroster-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

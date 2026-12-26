@@ -4,5 +4,6 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  base: '/dorm-cleaning-timetable/',
+  // Relative asset URLs preserve both the original project subpath and root hosting.
+  base: './',
 });

@@ -1572,7 +1572,7 @@ function BrandMark() {
       <rect x="3" y="3" width="8" height="8" rx="2.2" fill="currentColor" opacity="0.92" />
       <rect x="13" y="3" width="8" height="8" rx="2.2" fill="currentColor" opacity="0.45" />
       <rect x="3" y="13" width="8" height="8" rx="2.2" fill="currentColor" opacity="0.45" />
-      <path d="M14 19.5L17 16.5M17 16.5V19.5M17 16.5H14" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M13.9 17.6l2.6 2.6 4.5-5.4" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -3657,7 +3657,7 @@ export default function App() {
       {/* Clean header shown only when printing */}
       <div className="print-only-header px-4 pt-4">
         <h1 className="text-xl font-bold tracking-tight">
-          Rumahku Syurgaku — Dorm Cleaning Timetable
+          RoomRoster — Rumahku Syurgaku
         </h1>
         <p className="mt-0.5 text-xs">
           Printed {formattedTodayDate} · Fixed Weekly Schedule ({completedCount}/
@@ -3694,14 +3694,14 @@ export default function App() {
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="shimmer-text-ribbon font-mono-meta text-[10px] font-semibold uppercase">
-                    Dorm Roster · Fixed Weekly
+                    Rumahku Syurgaku · Fixed Weekly
                   </span>
                   <span className="text-xs opacity-90" aria-hidden="true">
                     🥀🐺💺
                   </span>
                 </div>
                 <h1 className="anim-text-reveal truncate text-xl font-extrabold tracking-[-0.03em] sm:text-2xl">
-                  Rumahku Syurgaku
+                  RoomRoster
                 </h1>
               </div>
             </div>
@@ -5187,7 +5187,7 @@ export default function App() {
             color: 'var(--ink-muted)',
           }}
         >
-          <span>(RUMAHKU SYURGAKU · FIXED WEEKLY SCHEDULE)</span>
+          <span>(ROOMROSTER · FIXED WEEKLY SCHEDULE)</span>
           <span>TAP ANY CHORE TO CHECK OFF · SYNCED LIVE</span>
         </footer>
       </div>
