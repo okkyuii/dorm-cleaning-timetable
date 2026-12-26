@@ -1,28 +1,48 @@
 # Dorm Cleaning Timetable
 
-A lightweight schedule for sharing household cleaning responsibilities.
+A simple web app for keeping shared living spaces clean and household responsibilities organized.
 
-[Open timetable ↗](https://okkyuii.github.io/dorm-cleaning-timetable/)
+[Open the timetable](https://okkyuii.github.io/dorm-cleaning-timetable/) · [Build checks](https://github.com/okkyuii/dorm-cleaning-timetable/actions) · [License](LICENSE)
 
-## Features
+## What it does
 
-- Weekly roster for taking out rubbish, tidying tables, washing the sink, and sweeping floors.
-- Daily task lookup and housemate filter.
-- Print-friendly view, with unassigned tasks left blank.
-- Google sign-in and Firebase-backed chat.
+- **Weekly cleaning roster:** organize rubbish disposal, table cleaning, sink washing and floor sweeping.
+- **Daily task lookup:** check assignments by day or filter by housemate.
+- **Shared progress:** keep track of completed cleaning tasks.
+- **Household chat:** communicate through Firebase-backed chat with Google sign-in.
+- **Print-friendly timetable:** view a clean schedule with unassigned tasks left blank.
 
-**Built with:** React, Vite, Tailwind CSS and Firebase.
+## Technology
 
-## Local development
+| Layer | Tools |
+| :--- | :--- |
+| Interface | React, Tailwind CSS |
+| Development and build | Vite, Node.js |
+| Shared data and sign-in | Firebase, Google authentication |
+| Hosting | GitHub Pages |
+
+## Getting started
+
+Use Node.js 24 (the version used by the GitHub build check).
 
 ```sh
-npm install
+npm ci
 npm run dev
 ```
 
-Build with `npm run build` and inspect the build with `npm run preview`.
+For a production build and a local preview:
 
-If adapting this project for a different household, configure your own Firebase Web App and appropriate authentication and Firestore rules. Keep personal roster information, messages and credentials private.
+```sh
+npm run build
+npm run preview
+```
 
-The existing site is hosted with GitHub Pages. The repository's deployment script is `npm run deploy`.
+GitHub automatically checks the build on pushes and pull requests to `main`. Deployment is separate; `npm run deploy` publishes the built site to GitHub Pages.
 
+## Adapting the project
+
+For another household, configure your own Firebase project, authentication and appropriate Firestore rules. Avoid putting sensitive personal information or credentials in the repository or shared data.
+
+## License
+
+The original source code is licensed under the [MIT License](LICENSE). Personal information, user data, course materials, branding and third-party assets are not covered by that license.
