@@ -1,4 +1,4 @@
-<img src="public/roomroster-icon-192.png" alt="RoomRoster" width="72" />
+<a href="https://roomroster-app.pages.dev/"><img src="public/roomroster-share-v2.png" alt="RoomRoster — A simpler way to share weekly chores" width="100%" /></a>
 
 # RoomRoster
 
@@ -41,7 +41,7 @@ npm run build
 npm run preview
 ```
 
-GitHub automatically checks the build on pushes and pull requests to `main`. Deployment is separate: publish the verified static build to Cloudflare Pages. The [former GitHub Pages address](https://okkyuii.github.io/dorm-cleaning-timetable/) now redirects to RoomRoster; keep its redirect in place rather than running the legacy `npm run deploy` script.
+GitHub automatically checks the build on pushes and pull requests to `main`. Deployment is separate: publish the verified static build to Cloudflare Pages. The [former GitHub Pages address](https://okkyuii.github.io/dorm-cleaning-timetable/) now redirects to RoomRoster; keep its redirect in place. The old GitHub Pages deployment command has been retired.
 
 ## Adapting the project
 
