@@ -1,7 +1,7 @@
 {
   "name": "dorm-cleaning-roster",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "homepage": "https://okkyuii.github.io/dorm-cleaning-timetable",
   "type": "module",
   "scripts": {
